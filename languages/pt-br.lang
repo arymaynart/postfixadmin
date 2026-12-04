@@ -340,6 +340,9 @@ $PALANG['pAdminEdit_domain_quota'] = 'Cota do Domínio';
 $PALANG['transport'] = 'Transporte';
 $PALANG['pAdminEdit_domain_transport_text'] = 'Definir transporte';
 $PALANG['pAdminEdit_domain_backupmx'] = 'MX Backup';
+$PALANG['pAdminEdit_domain_sendonly'] = 'Apenas Envios';
+$PALANG['pAdminEdit_domain_sendonly_desc'] = 'Neste servidor, o domínio só envia; o e-mail dele é recebido em outro provedor. Não combina com MX Backup.';
+$PALANG['pAdminEdit_domain_sendonly_error'] = 'Desmarque uma das duas: MX Backup ou Apenas Envios.';
 $PALANG['pAdminEdit_domain_result_error'] = 'Não foi possível editar o domínio %s!';
 
 $PALANG['pAdminCreate_admin_welcome'] = 'Criação de um novo administrador de domínio.';

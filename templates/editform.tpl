@@ -52,7 +52,7 @@
                                                 Special handling (td content) for {$table} / {$key}
                                             {elseif $field.type == 'bool'}
                                                 <div class="checkbox"><label>
-                                                    <input type="checkbox" value='1'
+                                                    <input type="checkbox" value='1' id="{$key}"
                                                            name="value[{$key}]"{if {$value_{$key}} == 1} checked="checked"{/if}/>
                                                 </label></div>
                                             {elseif $field.type == 'enum'}
@@ -140,4 +140,21 @@
             li[i].style.display = domain.toLowerCase().indexOf(input) > -1 ? "" : "none";
         }
     }
+
+    // After a save with errors the page reloads at the top: bring the first field
+    // with an error into view and put the focus on it, so the error is not missed.
+    (function () {
+        var group = document.querySelector(".form-group.has-error");
+        if (!group) {
+            return;
+        }
+        var field = group.querySelector("input, select, textarea");
+        if (field) {
+            field.setAttribute("aria-invalid", "true");
+        }
+        group.scrollIntoView({block: "center"});
+        if (field) {
+            field.focus({preventScroll: true});
+        }
+    })();
 </script>{/literal}

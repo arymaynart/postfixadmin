@@ -1154,6 +1154,8 @@ body.page-password-change .mf-flash--leaving {
 #admin_table td.list-col-transport,
 #admin_table th.list-col-backupmx,
 #admin_table td.list-col-backupmx,
+#admin_table th.list-col-sendonly,
+#admin_table td.list-col-sendonly,
 #admin_table th.list-col-password_expiry,
 #admin_table td.list-col-password_expiry { width: 72px; text-align: center; color: var(--mf-text-body); }
 
@@ -1161,6 +1163,7 @@ body.page-password-change .mf-flash--leaving {
 #admin_table > thead > tr > th.list-col-description,
 #admin_table > thead > tr > th.list-col-transport,
 #admin_table > thead > tr > th.list-col-backupmx,
+#admin_table > thead > tr > th.list-col-sendonly,
 #admin_table > thead > tr > th.list-col-password_expiry { color: var(--mf-text-label); }
 
 #admin_table th.list-col-active,
@@ -2212,10 +2215,11 @@ div#login .pfa-login-alt a:focus {
   word-break: break-all;
 }
 
-/* Domain list: room for the longer quota / message-size headers */
+/* Domain list: room for the longer quota / message-size headers
+   (100px, not 120px, since the "send only" column: the table still fits the card down to 1264px) */
 body.page-list-domain th.list-col-maxquota,
 body.page-list-domain th.list-col-max_domain_msg_mailsize {
-  min-width: 120px;
+  min-width: 100px;
 }
 
 /* Admin list: managed domains as badges */
