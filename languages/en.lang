@@ -395,6 +395,9 @@ $PALANG['pAdminEdit_domain_quota'] = 'Domain Quota';
 $PALANG['transport'] = 'Transport';
 $PALANG['pAdminEdit_domain_transport_text'] = 'Define transport';
 $PALANG['pAdminEdit_domain_backupmx'] = 'Mail server is backup MX';
+$PALANG['pAdminEdit_domain_sendonly'] = 'Send only';
+$PALANG['pAdminEdit_domain_sendonly_desc'] = 'On this server, the domain only sends; its mail is received at another provider. Cannot be combined with backup MX.';
+$PALANG['pAdminEdit_domain_sendonly_error'] = 'Uncheck one of the two: backup MX or send only.';
 $PALANG['pAdminEdit_domain_result_error'] = 'Modifying the domain %s failed!';
 
 $PALANG['pAdminCreate_admin_welcome'] = 'Add a new domain admin';

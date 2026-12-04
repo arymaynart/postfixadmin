@@ -29,6 +29,28 @@ class DomainHandler extends PFAHandler
         if (array_key_exists('password_expiry', $this->values)) {
             $this->values['password_expiry'] = (int)$this->values['password_expiry'];
         }
+
+        # "Backup MX" and "Send only" are different services and exclude each other.
+        # Fields not sent in this request keep their stored value (edit) or the default (new).
+        if ($this->_flag_on('backupmx') && $this->_flag_on('sendonly')) {
+            $this->errormsg['sendonly'] = Config::Lang('pAdminEdit_domain_sendonly_error');
+        }
+    }
+
+    /**
+     * Effective value of a boolean field for the current set(): the new value if it
+     * was given, else the stored value (edit) or the struct default (new).
+     */
+    private function _flag_on(string $field): bool
+    {
+        if (array_key_exists($field, $this->values)) {
+            $val = $this->values[$field];
+        } elseif (!$this->new && is_array($this->result) && array_key_exists($field, $this->result)) {
+            $val = $this->result[$field];
+        } else {
+            $val = $this->struct[$field]['default'] ?? 0;
+        }
+        return in_array($val, [true, 1, '1', 't', 'true'], true);
     }
 
     protected function validate_new_id()
@@ -128,6 +150,8 @@ class DomainHandler extends PFAHandler
            'transport'         => self::pacol($transp,    $transp,$transp,'enum', 'transport'                    , 'pAdminEdit_domain_transport_text' , Config::read('transport_default')     ,
                /*options*/ Config::read_array('transport_options')),
            'backupmx'          => self::pacol($super,     $super, 1,      'bool', 'pAdminEdit_domain_backupmx'   , ''                                 , 0),
+           # send-only domain: SMTP AUTH accounts and DKIM only, mail received elsewhere (upgrade_1854)
+           'sendonly'          => self::pacol($super,     $super, 1,      'bool', 'pAdminEdit_domain_sendonly'   , 'pAdminEdit_domain_sendonly_desc'  , 0),
            'active'            => self::pacol($super,     $super, 1,      'bool', 'active'                       , ''                                 , 1),
            'default_aliases'   => self::pacol($this->new, $this->new, 0,  'bool', 'pAdminCreate_domain_defaultaliases', ''                            , 1,array(), /*not in db*/ 1),
            'created'           => self::pacol(0,          0,      0,      'ts',   'created'                      , ''),

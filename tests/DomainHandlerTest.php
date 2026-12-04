@@ -159,4 +159,52 @@ class DomainHandlerTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(99, $d['aliases']);
         $this->assertEquals(88, $d['mailboxes']);
     }
+
+    /**
+     * "Send only" (sendonly) and "backup MX" (backupmx) exclude each other,
+     * whether both come in the same request or one is already stored.
+     */
+    public function testSendonlyAndBackupmxExcludeEachOther(): void
+    {
+        $_SESSION = [
+            'sessid' => [
+                'roles' => ['global-admin']
+            ]
+        ];
+
+        $domain = 'sendonly-' . uniqid() . '.example';
+        db_insert('domain', ['domain' => $domain, 'description' => 'test', 'transport' => '']);
+        db_insert('domain_admins', ['username' => 'admin', 'domain' => $domain, 'active' => 1], ['created'], true);
+
+        try {
+            # both in the same request: refused
+            $dh = new DomainHandler(0, 'admin', true);
+            $this->assertTrue($dh->init($domain));
+            $this->assertFalse($dh->set(['backupmx' => 1, 'sendonly' => 1]));
+            $this->assertArrayHasKey('sendonly', $dh->errormsg);
+
+            # send only alone: accepted and stored
+            $dh = new DomainHandler(0, 'admin', true);
+            $this->assertTrue($dh->init($domain));
+            $this->assertTrue($dh->set(['backupmx' => 0, 'sendonly' => 1]));
+            $this->assertTrue($dh->save());
+            $stored = db_query_one('SELECT backupmx, sendonly FROM domain WHERE domain = :domain', ['domain' => $domain]);
+            $this->assertEquals(0, (int)$stored['backupmx']);
+            $this->assertEquals(1, (int)$stored['sendonly']);
+
+            # backup MX while send only is already stored: refused
+            $dh = new DomainHandler(0, 'admin', true);
+            $this->assertTrue($dh->init($domain));
+            $this->assertFalse($dh->set(['backupmx' => 1]));
+            $this->assertArrayHasKey('sendonly', $dh->errormsg);
+
+            # switching in one edit (send only off, backup MX on): accepted
+            $dh = new DomainHandler(0, 'admin', true);
+            $this->assertTrue($dh->init($domain));
+            $this->assertTrue($dh->set(['backupmx' => 1, 'sendonly' => 0]));
+        } finally {
+            db_delete('domain_admins', 'domain', $domain);
+            db_delete('domain', 'domain', $domain);
+        }
+    }
 }
