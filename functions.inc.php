@@ -16,7 +16,7 @@
  */
 
 
-$min_db_version = 1853;  # update (at least) before a release with the latest function number in upgrade.php
+$min_db_version = 1854;  # update (at least) before a release with the latest function number in upgrade.php
 
 
 /**
