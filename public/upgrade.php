@@ -2478,3 +2478,16 @@ function upgrade_1853()
     _db_add_field('mailbox', 'max_msg_mailsize', "BIGINT NOT NULL DEFAULT 0", 'quota');
     _db_add_field('domain', 'max_domain_msg_mailsize', "BIGINT NOT NULL DEFAULT 0", 'maxquota');
 }
+
+/**
+ * Add the "send only" domain flag (domain.sendonly).
+ * A send-only domain exists here only for SMTP AUTH accounts and DKIM; its mail is
+ * received elsewhere (MX at another provider). The mARTdesign Postfix queries read the
+ * flag: such a domain is not a virtual mailbox domain and its catch-all is ignored.
+ * Not the same as backupmx (store-and-forward for a domain whose primary MX is elsewhere).
+ * @return void
+ */
+function upgrade_1854()
+{
+    _db_add_field('domain', 'sendonly', '{BOOLEAN}', 'backupmx');
+}
