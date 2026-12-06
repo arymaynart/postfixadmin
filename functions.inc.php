@@ -956,11 +956,89 @@ function generate_password(int $length = 12): string
  * @param string $password
  * @return array of error messages, or empty array if the password is ok
  */
+/**
+ * mARTdesign: how many characters of each kind a password has (the same counting as the webmail
+ * "regras" driver and public/forca-senha.js). Symbols are characters that are not letters
+ * (with or without accent), digits or spaces.
+ *
+ * @return array{length:int,upper:int,digits:int,symbols:int}
+ */
+function password_rule_counts(string $password): array
+{
+    return [
+        'length' => mb_strlen($password, 'UTF-8'),
+        'upper' => (int)preg_match_all('/\p{Lu}/u', $password),
+        'digits' => (int)preg_match_all('/\p{Nd}/u', $password),
+        'symbols' => (int)preg_match_all('/[^\p{L}\p{N}\s]/u', $password),
+    ];
+}
+
+/**
+ * mARTdesign: temporary password for the forced change and the batch change
+ * (troca_senha_obrigatoria/DESENHO.md, section 4). 12 characters (or the policy length, if larger),
+ * with the policy minimums of upper-case letters, digits and symbols, without look-alike characters
+ * (0, O, 1, l, I) and without the ones WhatsApp turns into formatting (* _ ~ `). It always starts with
+ * a letter (a spreadsheet does not read it as a formula). Same design as public/senha-provisoria.js.
+ */
+function generate_temp_password(): string
+{
+    $rules = Config::read('password_rules');
+    $rules = is_array($rules) ? $rules : [];
+    $upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    $lower = 'abcdefghijkmnopqrstuvwxyz';
+    $digits = '23456789';
+    $symbols = '!@#$%&+=?';
+    $pick = static function (string $set): string {
+        return $set[random_int(0, strlen($set) - 1)];
+    };
+
+    $total = max(12, (int)($rules['length'] ?? 0));
+    $chars = [];
+    for ($i = 0; $i < max(2, (int)($rules['upper'] ?? 0)); $i++) {
+        $chars[] = $pick($upper);
+    }
+    for ($i = 0; $i < max(2, (int)($rules['digits'] ?? 0)); $i++) {
+        $chars[] = $pick($digits);
+    }
+    for ($i = 0; $i < max(2, (int)($rules['symbols'] ?? 0)); $i++) {
+        $chars[] = $pick($symbols);
+    }
+    while (count($chars) < $total - 1) {
+        $chars[] = $pick($lower . $upper . $digits);
+    }
+    for ($i = count($chars) - 1; $i > 0; $i--) {
+        $j = random_int(0, $i);
+        [$chars[$i], $chars[$j]] = [$chars[$j], $chars[$i]];
+    }
+
+    return $pick($lower . $upper) . implode('', $chars);
+}
+
 function validate_password(string $password): array
 {
     $result = array();
 
     $config = Config::getInstance()->getAll();
+
+    // mARTdesign: explicit rules, the same as the webmail (see $CONF['password_rules'] in config.inc.php)
+    $rules = $config['password_rules'] ?? null;
+    if (is_array($rules) && !empty($rules)) {
+        $counts = password_rule_counts($password);
+        $missing = [];
+        foreach (['length', 'upper', 'digits', 'symbols'] as $rule) {
+            $min = (int)($rules[$rule] ?? 0);
+            if ($counts[$rule] < $min) {
+                $missing[] = sprintf(Config::lang('password_rules_falta_' . $rule), $min);
+            }
+        }
+        if ($missing) {
+            # one message with the minimum of every rule not met ("a, b e c"), the same wording as the webmail
+            $last = array_pop($missing);
+            $list = $missing ? implode(', ', $missing) . ' ' . Config::lang('password_rules_e') . ' ' . $last : $last;
+            $result[] = Config::lang('password_rules_fraca') . ' ' . $list . '.';
+        }
+        return $result;
+    }
 
     $val_conf = $config['password_validation'] ?? [];
 

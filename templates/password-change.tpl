@@ -23,6 +23,7 @@
             <div class="form-group">
                 <label for="fPassword">{$PALANG.pPassword_password}:</label>
                 <input class="form-control" type="password" name="fPassword" id="fPassword" autocomplete="new-password"/>
+                {include file="forca_senha.tpl" forca_id="fPassword"}
             </div>
 
             <div class="form-group">

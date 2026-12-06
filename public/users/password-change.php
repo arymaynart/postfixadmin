@@ -99,6 +99,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $values['password'] = $fPassword;
                     $values['password2'] = $fPassword2;
 
+                    if ($handler instanceof MailboxHandler) {
+                        # mARTdesign: the user chose this password (recovery code), so the "must change" mark is cleared
+                        $handler->password_set_by_user = true;
+                    }
+
                     if ($handler->set($values) && $handler->save()) {
                         flash_info(Config::lang_f('pPassword_result_success', $tUsername));
                         $handler->wipePasswordRecoveryCode($tUsername);

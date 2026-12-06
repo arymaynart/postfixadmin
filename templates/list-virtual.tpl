@@ -103,6 +103,13 @@
             {if $nav_bar_mailbox.bottom}
                 <div class="mf-table-card-nav">{$nav_bar_mailbox.bottom}</div>
             {/if}
+            {if $tMailbox}
+                <form id="lote-senhas" method="post" action="trocar-senhas.php" class="mf-lote-senhas">
+                    <input type="hidden" name="token" value="{$smarty.session.PFA_token|escape:'html'}"/>
+                    <span class="lote-contador" data-modelo="{$PALANG.pLote_contador}" aria-live="polite">{$PALANG.pLote_contador|replace:'%n':'0'}</span>
+                    <button type="submit" class="mf-btn-secondary" disabled>{$PALANG.pLote_botao}</button>
+                </form>
+            {/if}
         </div>
     {/if}
 

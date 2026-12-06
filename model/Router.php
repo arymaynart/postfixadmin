@@ -29,6 +29,7 @@ class Router
         '/xmlrpc'          => 'xmlrpc.php',
         '/delete'          => 'delete.php',
         '/editactive'      => 'editactive.php',
+        '/trocar-senhas'   => 'trocar-senhas.php',
     ];
 
     /** @var array<string, string> Static user routes: clean path => script under public/users/ */
@@ -68,6 +69,7 @@ class Router
         'xmlrpc.php'            => '/xmlrpc',
         'delete.php'            => '/delete',
         'editactive.php'        => '/editactive',
+        'trocar-senhas.php'     => '/trocar-senhas',
         'list.php'              => '/list',
         'edit.php'              => '/edit',
     ];
