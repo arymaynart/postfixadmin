@@ -6,6 +6,7 @@
 
 	<thead>
 	{#tr_header#}
+		<th class="list-col-select"><label class="mf-sel"><input type="checkbox" id="lote-todas" aria-label="{$PALANG.pLote_selecionar_todas}" title="{$PALANG.pLote_selecionar_todas}"/></label></th>
 		{if $CONF.show_status===YES}<th></th>{/if}
 		<th>{$PALANG.pOverview_mailbox_username}</th>
 		{if $display_mailbox_aliases==true}
@@ -24,6 +25,7 @@
 	<tbody>
 	{foreach from=$tMailbox item=item key=i}
 		<tr>
+			<td class="list-col-select"><label class="mf-sel"><input type="checkbox" name="contas[]" value="{$item.username}" form="lote-senhas" aria-label="{$PALANG.pLote_selecionar} {$item.username}"/></label></td>
 			{if $CONF.show_status===YES}
 				<td>{$gen_show_status_mailbox[$i]}</td>
 			{/if}
@@ -32,6 +34,9 @@
 				{$item.username}
 			{else}
 				{$item.username|replace:$search:"<span class='searchresult'>$search</span>"}
+			{/if}
+			{if !empty($item.must_change_password)}
+				<span class="mf-selo-troca" title="{$PALANG.pSelo_troca_dica}">{$PALANG.pSelo_troca}<span class="sr-only">. {$PALANG.pSelo_troca_dica}</span></span>
 			{/if}
 			</td>
 			{if $display_mailbox_aliases==true}

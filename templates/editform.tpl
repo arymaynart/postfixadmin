@@ -89,8 +89,20 @@
                                                     {/foreach}
                                                 </ul>
                                             {elseif $field.type == 'pass' || $field.type == 'b64p'}
-                                                <input class="form-control" type="password" name="value[{$key}]"
+                                                {if $key == 'password' && $table == 'mailbox'}
+                                                <div class="input-group mf-senha-gerar">
+                                                    <input class="form-control" type="password" name="value[{$key}]" id="{$key}" autocomplete="new-password"/>
+                                                    <span class="input-group-btn">
+                                                        <button type="button" class="btn btn-default mf-btn-gerar" data-gerar-para="password" data-gerar-confirma="password2"
+                                                                data-gerar-aviso="password-gerada" data-gerar-texto="{$PALANG.pGerar_aviso}">{$PALANG.pGerar}</button>
+                                                    </span>
+                                                </div>
+                                                {else}
+                                                <input class="form-control" type="password" name="value[{$key}]" id="{$key}"
                                                        {if $key == 'password' || $key == 'password2'}autocomplete="new-password"{/if}/>
+                                                {/if}
+                                                {if $key == 'password'}{include file="forca_senha.tpl" forca_id="password"}{/if}
+                                                {if $key == 'password' && $table == 'mailbox'}<span id="password-gerada" class="help-block mf-gerar-aviso" aria-live="polite"></span>{/if}
                                             {elseif $field.type == 'txtl'}
                                                 <textarea class="form-control" rows="8" cols="35"
                                                           name="value[{$key}]">{foreach key=key2 item=field2 from=$value_{$key}}{$field2}&#10;{/foreach}</textarea>

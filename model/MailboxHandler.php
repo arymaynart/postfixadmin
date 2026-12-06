@@ -13,6 +13,14 @@ class MailboxHandler extends PFAHandler
     protected $searchfields = array('username');
     protected $quota_error = 'pEdit_mailbox_quota_text_error';
 
+    /**
+     * mARTdesign: who is defining the password in this save().
+     * false (default): an admin (create, edit, batch, CLI) - the account is marked must_change_password = 1.
+     * true: the user (password recovery with code) - the mark is cleared.
+     * @var bool
+     */
+    public $password_set_by_user = false;
+
     # init $this->struct, $this->db_table and $this->id_field
     protected function initStruct()
     {
@@ -64,6 +72,8 @@ class MailboxHandler extends PFAHandler
             'created' => self::pacol(0, 0, 1, 'ts', 'created', ''),
             'modified' => self::pacol(0, 0, 1, 'ts', 'last_modified', ''),
             'password_expiry' => self::pacol(0, 0, (int)Config::bool('password_expiration'), 'ts', 'password_expiration', ''),
+            # mARTdesign: 1 = the password was defined by an admin; the user must create their own (see preSave())
+            'must_change_password' => self::pacol(0, 0, 0, 'bool', '', '', 0),
             # TODO: add virtual 'notified' column and allow to display who received a vacation response?
         );
 
@@ -342,6 +352,9 @@ class MailboxHandler extends PFAHandler
         if (!empty($this->values['password'])) {
             $domain = $this->domain_from_id();
             $this->values['password_expiry'] = get_mailbox_password_expiry($domain);
+            # mARTdesign: a password defined by an admin marks the account (the user must create their own
+            # in the webmail; until then Dovecot only accepts it from the server itself); the user's own clears it
+            $this->values['must_change_password'] = $this->password_set_by_user ? 0 : 1;
         }
 
         return true;

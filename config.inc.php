@@ -260,6 +260,12 @@ $CONF['password_validation'] = array(
     // 'length_check'          => function($password) { if (strlen(trim($password)) < 3) { return 'password_too_short'; } },
 );
 
+// mARTdesign: password policy by explicit rules, the same as the webmail (Roundcube "regras" driver).
+// When set, it replaces password_validation and min_password_length, and the password fields show
+// the strength bar (public/forca-senha.js). Symbols are characters that are not letters, digits or spaces.
+// Example: $CONF['password_rules'] = ['length' => 8, 'upper' => 2, 'digits' => 2, 'symbols' => 2];
+$CONF['password_rules'] = null;
+
 // Username legal characters
 // New/changed usernames will be checked against this regular expression with javascript
 // during entry, offending characters not displaying.

@@ -29,12 +29,15 @@
     }
     </script>{/literal}
     <link rel="stylesheet" type="text/css" href="{$CONF.theme_css}"/>
+    <link rel="stylesheet" type="text/css" href="{$rel_path}css/forca-senha.css"/>
     {if $CONF.theme_custom_css}
         <link rel="stylesheet" type="text/css" href="{$CONF.theme_custom_css}"/>
     {/if}
 
     <!-- needed for datetimepicker -->
     <script src="{$rel_path}jquery-3.7.0.min.js"></script>
+    <script src="{$rel_path}forca-senha.js" defer></script>
+    <script src="{$rel_path}senha-provisoria.js" defer></script>
     <script src="{$rel_path}css/bootstrap-3.4.1-dist/js/moment-with-locales.min.js"></script>
     <script src="{$rel_path}css/bootstrap-3.4.1-dist/js/bootstrap.min.js"></script>
     <script src="{$rel_path}css/bootstrap-3.4.1-dist/js/bootstrap-datetimepicker.min.js"></script>

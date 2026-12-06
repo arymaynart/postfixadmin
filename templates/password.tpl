@@ -17,7 +17,8 @@
             <div class="form-group {if $pPassword_password_text}has-error{/if}">
                 <label class="col-md-4 col-sm-4 control-label" for="fPassword">{$PALANG.pPassword_password}:</label>
                 <div class="col-md-6 col-sm-8"><input class="form-control" type="password" name="fPassword"
-                                                      id="fPassword" autocomplete="new-password"/></div>
+                                                      id="fPassword" autocomplete="new-password"/>
+                    {include file="forca_senha.tpl" forca_id="fPassword"}</div>
                 <span class="help-block">{$pPassword_password_text}</span>
             </div>
             <div class="form-group">

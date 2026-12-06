@@ -137,6 +137,11 @@ class Login
             'password' => pacrypt($new_password, '', $username),
         );
 
+        if ($this->table === 'mailbox') {
+            # mARTdesign: the user chose this password (users area, xmlrpc), so the "must change" mark is cleared
+            $set['must_change_password'] = db_get_boolean(false);
+        }
+
         $user_domain = $this->getUserDomain($username);
         if (!is_null($user_domain)) {
             $domain = $user_domain;
