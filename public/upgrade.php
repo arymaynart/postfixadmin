@@ -2491,3 +2491,16 @@ function upgrade_1854()
 {
     _db_add_field('domain', 'sendonly', '{BOOLEAN}', 'backupmx');
 }
+
+/**
+ * Add the "must change password" mailbox flag (mailbox.must_change_password).
+ * Set to 1 whenever an admin defines the password (create, edit, batch, CLI);
+ * cleared when the user sets their own password (webmail, users area, recovery).
+ * While it is 1, the mARTdesign Dovecot passdb only accepts the password from the
+ * server itself (the webmail), and the webmail only lets the user create a new one.
+ * @return void
+ */
+function upgrade_1855()
+{
+    _db_add_field('mailbox', 'must_change_password', '{BOOLEAN}', 'password');
+}
