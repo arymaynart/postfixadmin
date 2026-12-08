@@ -1669,8 +1669,8 @@ function build_multipart_message(string $text_plain, string $html_body): array
 /**
  * Wrap an HTML fragment into templates/email_base.html with escaped subject.
  *
- * Fork: the template is full width (header, content and footer edge to edge,
- * 40 px inner padding, 20 px on phones). The personal signature
+ * Fork: the template sits in a container 95% as wide as the reading pane (header,
+ * content and footer inside it; 40 px inner padding, 20 px on phones; Ary's decision, 07/12/2026). The personal signature
  * (templates/email_signature.html) goes right after the message body only in
  * messages sent by hand from the panel (sendmail, broadcast); automatic mails
  * (password recovery, welcome) leave the slot empty. Template images live on

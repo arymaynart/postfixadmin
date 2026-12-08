@@ -4,6 +4,7 @@
         <h1 class="mf-page-title">{$PALANG.pBroadcast_title}</h1>
     </div>
     <div class="mf-page-header-actions">
+        <a class="mf-btn-secondary" href="main.php">{$PALANG.cancel}</a>
         <button class="mf-btn-primary" type="submit" name="submit" form="pfa-broadcast-form">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
             {$PALANG.pSendmail_button}
@@ -49,6 +50,7 @@
                     </div>
                 </div>
                 <div class="mf-form-sheet-footer">
+                    <a class="mf-btn-secondary" href="main.php">{$PALANG.cancel}</a>
                     <button class="mf-btn-primary" type="submit" name="submit">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                         {$PALANG.pSendmail_button}

@@ -1,17 +1,33 @@
 <!-- {$smarty.template} -->
+{* 07/12/2026: mf_flash_parte escolhe o que sai aqui (index.tpl inclui este arquivo duas vezes no painel):
+   "fluxo" = os erros, no começo do conteúdo; "canto" = os avisos de sucesso, depois da página, num cartão
+   fixo no canto (e o script, uma vez só); "todos" = telas de entrada, os dois juntos no rodapé. *}
+{assign var="mf_flash_parte" value=$mf_flash_parte|default:'todos'}
 {strip}
-    {if isset($smarty.session.flash) && (isset($smarty.session.flash.info) || isset($smarty.session.flash.error))}
-        <div class="mf-flash-stack{if isset($mf_auth_page) && $mf_auth_page} mf-flash-stack--footer{/if}">
-            {if isset($smarty.session.flash.info)}
-                <div class="mf-flash mf-flash-success" role="status" data-mf-flash="auto">
-                    <ul class="flash-info">
-                        {foreach from=$smarty.session.flash.info item=msg}
-                            <li>{$msg|escape:html}</li>
-                        {/foreach}
-                    </ul>
-                </div>
-            {/if}
-            {if isset($smarty.session.flash.error)}
+    {if isset($smarty.session.flash)}
+        {if $mf_flash_parte == 'todos' && (isset($smarty.session.flash.info) || isset($smarty.session.flash.error))}
+            <div class="mf-flash-stack mf-flash-stack--footer">
+                {if isset($smarty.session.flash.info)}
+                    <div class="mf-flash mf-flash-success" role="status" data-mf-flash="auto">
+                        <ul class="flash-info">
+                            {foreach from=$smarty.session.flash.info item=msg}
+                                <li>{$msg|escape:html}</li>
+                            {/foreach}
+                        </ul>
+                    </div>
+                {/if}
+                {if isset($smarty.session.flash.error)}
+                    <div class="mf-flash mf-flash-error" role="alert" data-mf-flash="manual">
+                        <ul class="flash-error">
+                            {foreach from=$smarty.session.flash.error item=msg}
+                                <li>{$msg|escape:html}</li>
+                            {/foreach}
+                        </ul>
+                    </div>
+                {/if}
+            </div>
+        {elseif $mf_flash_parte == 'fluxo' && isset($smarty.session.flash.error)}
+            <div class="mf-flash-stack mf-flash-stack--fluxo">
                 <div class="mf-flash mf-flash-error" role="alert" data-mf-flash="manual">
                     <ul class="flash-error">
                         {foreach from=$smarty.session.flash.error item=msg}
@@ -19,18 +35,31 @@
                         {/foreach}
                     </ul>
                 </div>
-            {/if}
-        </div>
+            </div>
+        {elseif $mf_flash_parte == 'canto' && isset($smarty.session.flash.info)}
+            <div class="mf-flash-stack mf-flash-stack--canto">
+                <div class="mf-flash mf-flash-success" role="status" data-mf-flash="auto">
+                    <ul class="flash-info">
+                        {foreach from=$smarty.session.flash.info item=msg}
+                            <li>{$msg|escape:html}</li>
+                        {/foreach}
+                    </ul>
+                </div>
+            </div>
+        {/if}
     {/if}
 {/strip}
+{if $mf_flash_parte != 'fluxo'}
 <script type="text/javascript">
 {literal}
 (function () {
     // Every notice bar gets a close button. Success ("auto") notices leave by themselves
     // after 5 s, a bit more for long texts (reading time); the timer pauses while the
     // pointer or the keyboard focus is on the notice. Errors ("manual") stay until closed.
-    // Inside the app the notices float under the title bar; on the login pages they
-    // sit on the footer (sticky). Neither moves the page when a notice leaves.
+    // Inside the app (since 07/12/2026) the success notices float in a card in the bottom
+    // corner, over the content (under the title bar they covered the page title), and the
+    // errors sit in the flow at the top of the content, so they never cover a field or a
+    // button; on the login pages both sit on the footer (sticky).
     var CLOSE_LABEL = {/literal}"{$PALANG.pFlash_close|escape:'javascript'}"{literal};
     var MIN_DELAY = 5000;
 
@@ -117,3 +146,4 @@
 })();
 {/literal}
 </script>
+{/if}

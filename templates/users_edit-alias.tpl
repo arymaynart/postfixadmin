@@ -39,7 +39,7 @@
 
             <div class="btn-toolbar">
                 <div class="pull-right">
-                    <a href="main.php" class="mr btn btn-secondary">{$PALANG.exit}</a>
+                    <a href="main.php" class="mr btn btn-secondary">{$PALANG.cancel}</a>
 
                     <button class="ml btn btn-lg btn-primary" type="submit" name="submit" value="{$PALANG.save}">{$PALANG.save}</button>
                 </div>

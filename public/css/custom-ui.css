@@ -116,20 +116,47 @@
   --mf-accent-border: rgba(245, 71, 31, 0.25);
   --mf-accent-text: #a83010;
 
-  --mf-green: #16a34a;
-  --mf-green-text: #15803d;
-  --mf-green-soft: rgba(22, 163, 74, 0.11);
-  --mf-green-border: rgba(22, 163, 74, 0.28);
+  /* 07/12/2026: estados do livro da marca. Cheio igual nos dois temas; -text = tom de texto do tema;
+     -soft = fundo suave. Onde o tema já pintava texto com a cor cheia, continua assim (decisão do Ary:
+     não trocar cor por conta de contraste). Antes: #16a34a/#15803d, #d97706/#b45309, #dc2626. */
+  --mf-green: #178f45;
+  --mf-green-text: #116b34;
+  --mf-green-soft: rgba(23, 143, 69, 0.12);
+  --mf-green-border: rgba(23, 143, 69, 0.30);
 
-  --mf-amber: #d97706;
-  --mf-amber-text: #b45309;
-  --mf-amber-soft: rgba(217, 119, 6, 0.12);
-  --mf-amber-border: rgba(217, 119, 6, 0.30);
+  --mf-amber: #b86e00;
+  --mf-amber-text: #8a5200;
+  --mf-amber-soft: rgba(184, 110, 0, 0.12);
+  --mf-amber-border: rgba(184, 110, 0, 0.30);
 
-  --mf-red: #dc2626;
+  --mf-red: #e5372a;
   --mf-red-text: #b91c1c;
-  --mf-red-soft: #fef2f2;
-  --mf-red-border: #fecaca;
+  --mf-red-soft: rgba(229, 55, 42, 0.12);
+  --mf-red-border: rgba(229, 55, 42, 0.30);
+
+  /* nomes do webmail, para o forca-senha.css (o mesmo arquivo nos dois sistemas) */
+  --mf-success: var(--mf-green);
+  --mf-success-text: var(--mf-green-text);
+  --mf-danger: var(--mf-red);
+  --mf-danger-text: var(--mf-red-text);
+  --mf-warning: var(--mf-amber);
+  --mf-warning-text: var(--mf-amber-text);
+  --mf-forca-amarelo: #e8b400;  /* barrinha de força (decisão do Ary, 06/12/2026): só forma */
+  --mf-forca-lima: #8cc63f;
+
+  /* 07/12/2026, decisão do Ary: botão laranja sempre com texto branco, nos dois temas (em cor viva,
+     texto branco ou creme; quem decide o conforto é a leitura, não a conta de contraste). Os valores são
+     os de antes da rodada de contraste; o de perigo usa o vermelho cheio da marca, também com branco. */
+  --mf-btn-primary-bg: var(--mf-accent);
+  --mf-btn-primary-text: #ffffff;
+  --mf-btn-primary-border: 0;
+  --mf-btn-primary-padding: 8px 16px;
+  --mf-btn-primary-hover-bg: var(--mf-accent-hover);
+  --mf-btn-primary-hover-text: #ffffff;
+  --mf-btn-primary-shadow: 0 2px 8px rgba(245, 71, 31, 0.25);
+  --mf-btn-primary-hover-shadow: 0 4px 16px rgba(245, 71, 31, 0.38);
+  --mf-btn-danger-bg: var(--mf-red);
+  --mf-btn-danger-text: #ffffff;
 
   --mf-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.06);
   --mf-shadow-dropdown: 0 12px 28px -4px rgba(26, 26, 26, 0.14);
@@ -167,20 +194,32 @@
   --mf-accent-border: rgba(245, 71, 31, 0.32);
   --mf-accent-text: #ff6a3d;
 
-  --mf-green: #22c55e;
-  --mf-green-text: #86efac;
-  --mf-green-soft: rgba(21, 128, 61, 0.16);
-  --mf-green-border: rgba(21, 128, 61, 0.36);
+  /* 07/12/2026: a cor cheia é a mesma do Creme; o texto usa o tom do carbono */
+  --mf-green: #178f45;
+  --mf-green-text: #4cc27a;
+  --mf-green-soft: rgba(23, 143, 69, 0.14);
+  --mf-green-border: rgba(23, 143, 69, 0.36);
 
-  --mf-amber: #f59e0b;
-  --mf-amber-text: #fbbf24;
-  --mf-amber-soft: rgba(245, 158, 11, 0.15);
-  --mf-amber-border: rgba(245, 158, 11, 0.35);
+  --mf-amber: #b86e00;
+  --mf-amber-text: #f0a830;
+  --mf-amber-soft: rgba(184, 110, 0, 0.14);
+  --mf-amber-border: rgba(184, 110, 0, 0.36);
 
-  --mf-red: #ef4444;
-  --mf-red-text: #f87171;
-  --mf-red-soft: rgba(220, 38, 38, 0.14);
-  --mf-red-border: rgba(220, 38, 38, 0.34);
+  --mf-red: #e5372a;
+  --mf-red-text: #ff7a6e;
+  --mf-red-soft: rgba(229, 55, 42, 0.14);
+  --mf-red-border: rgba(229, 55, 42, 0.36);
+
+  --mf-btn-primary-bg: var(--mf-accent);
+  --mf-btn-primary-text: #ffffff;
+  --mf-btn-primary-border: 0;
+  --mf-btn-primary-padding: 8px 16px;
+  --mf-btn-primary-hover-bg: var(--mf-accent-hover);
+  --mf-btn-primary-hover-text: #ffffff;
+  --mf-btn-primary-shadow: 0 2px 8px rgba(245, 71, 31, 0.25);
+  --mf-btn-primary-hover-shadow: 0 4px 16px rgba(245, 71, 31, 0.38);
+  --mf-btn-danger-bg: var(--mf-red);
+  --mf-btn-danger-text: #ffffff;
 
   --mf-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
   --mf-shadow-dropdown: 0 16px 36px -4px rgba(0, 0, 0, 0.6);
@@ -666,29 +705,36 @@ a:focus {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: var(--mf-btn-primary-padding);
   border-radius: 10px !important;
-  border: 0 !important;
-  background-color: var(--mf-accent) !important;
-  color: #ffffff !important;
+  border: var(--mf-btn-primary-border) !important;
+  background-color: var(--mf-btn-primary-bg) !important;
+  color: var(--mf-btn-primary-text) !important;
   font-family: var(--mf-font-sans);
   font-size: 13.5px;
   font-weight: 600;
   line-height: 20px;
   text-decoration: none !important;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(245, 71, 31, 0.25);
-  transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+  box-shadow: var(--mf-btn-primary-shadow);
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 
 .mf-btn-primary:hover,
 .mf-btn-primary:focus,
 .btn.btn-primary:hover,
 .btn.btn-primary:focus {
-  background-color: var(--mf-accent-hover) !important;
-  color: #ffffff !important;
+  background-color: var(--mf-btn-primary-hover-bg) !important;
+  color: var(--mf-btn-primary-hover-text) !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(245, 71, 31, 0.38);
+  box-shadow: var(--mf-btn-primary-hover-shadow);
+}
+
+/* 07/12/2026: o .btn:focus do Bootstrap 3.4.1 apagava o anel do teclado no botão primário */
+.btn:focus-visible,
+.mf-btn-primary:focus-visible {
+  outline: 2px solid var(--mf-accent) !important;
+  outline-offset: 2px !important;
 }
 
 .mf-btn-secondary,
@@ -729,8 +775,8 @@ a:focus {
   padding: 8px 16px;
   border-radius: 10px !important;
   border: 0 !important;
-  background-color: var(--mf-red) !important;
-  color: #ffffff !important;
+  background-color: var(--mf-btn-danger-bg) !important;
+  color: var(--mf-btn-danger-text) !important;
   font-weight: 600;
 }
 
@@ -844,7 +890,54 @@ select[multiple].form-control {
   }
 
   .mf-page-header-actions .mf-btn-primary,
-  .mf-page-header-actions .mf-btn-secondary {
+  .mf-page-header-actions .mf-btn-secondary,
+  .mf-form-sheet-footer .mf-btn-primary,
+  .mf-form-sheet-footer .mf-btn-secondary {
+    min-height: 44px;
+  }
+}
+
+/* 07/12/2026: "← Domínios" ou "← Painel" no topo da lista de contas de um domínio (templates/list-virtual.tpl).
+   É navegação, não ação: fica no começo da leitura, antes do sobretítulo, e diz para onde volta */
+.mf-voltar-link {
+  display: inline-flex;
+  align-self: flex-start; /* o cabeçalho é coluna flex: sem isto o link ocupa a largura toda */
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin: -6px 0 6px -8px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--mf-text-muted) !important;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+
+.mf-voltar-link svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mf-voltar-link:hover,
+.mf-voltar-link:focus {
+  color: var(--mf-text) !important;
+  background-color: var(--mf-ghost-hover);
+}
+
+.mf-voltar-link:focus-visible {
+  outline: 2px solid var(--mf-accent) !important;
+  outline-offset: 2px !important;
+}
+
+@media (max-width: 767px) {
+  .mf-voltar-link {
     min-height: 44px;
   }
 }
@@ -888,13 +981,8 @@ select[multiple].form-control {
 
 .mf-flash-success {
   color: var(--mf-green-text);
-  background-color: #f0fdf4;
-  border-bottom: 1px solid #bbf7d0;
-}
-
-[data-theme="carbono"] .mf-flash-success {
-  background-color: rgba(21, 128, 61, 0.12);
-  border-bottom-color: rgba(21, 128, 61, 0.32);
+  background-color: var(--mf-green-soft);
+  border-bottom: 1px solid var(--mf-green-border);
 }
 
 .mf-flash-error {
@@ -970,15 +1058,76 @@ select[multiple].form-control {
   stroke-linecap: round;
 }
 
+/* 07/12/2026: três lugares para os avisos (templates/flash_error.tpl e index.tpl).
+   - Canto (sucesso, "auto", sai sozinho): cartão fixo no canto de baixo, por cima do conteúdo; antes era
+     uma faixa logo abaixo da barra do topo e cobria o título da página até sair (5 s ou mais). Fica 72 px
+     acima do pé da janela, para deixar livre o rodapé (47 px) das páginas curtas, com o link do suporte.
+   - Fluxo (erro, fica até fechar): no começo do conteúdo, antes do título; empurra a página, para não
+     cobrir campo nem botão do formulário que deu erro.
+   - Rodapé (telas de entrada, sem barra de título): sticky no pé, como antes. */
 .mf-flash-stack {
-  position: fixed;
-  top: 56px;
-  left: 0;
-  right: 0;
-  z-index: 1020;
-  /* Opaque base: the notice colors are translucent and the stack floats over the page */
   background-color: var(--mf-page);
-  box-shadow: 0 10px 24px -12px rgba(26, 26, 26, 0.28);
+}
+
+.mf-flash-stack--canto {
+  position: fixed;
+  right: 24px;
+  bottom: 72px;
+  z-index: 1020;
+  width: 480px;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 152px);
+  overflow-y: auto;
+  border: 1px solid var(--mf-border);
+  border-radius: 12px;
+  /* Opaque base: the notice colors are translucent and the card floats over the page */
+  background-color: var(--mf-surface);
+  box-shadow: var(--mf-shadow-dropdown);
+}
+
+.mf-flash-stack--fluxo {
+  position: static;
+  margin: 16px 24px 0;
+  overflow: hidden;
+  border: 1px solid var(--mf-border);
+  border-radius: 12px;
+  background-color: var(--mf-surface);
+}
+
+.mf-flash-stack--canto .mf-flash,
+.mf-flash-stack--fluxo .mf-flash {
+  padding-left: 18px;
+}
+
+.mf-flash-stack--canto .mf-flash:last-child,
+.mf-flash-stack--fluxo .mf-flash:last-child {
+  border-bottom: 0;
+}
+
+.mf-flash-stack--canto .mf-flash--leaving {
+  transform: translateY(6px);
+}
+
+/* o cartão rola e o do fluxo corta o que passa da borda (overflow): o anel do X, e o do próprio aviso
+   de erro quando o formulário põe o foco nele, ficam para dentro, senão saem cortados */
+.mf-flash-stack--canto .mf-flash-close:focus-visible,
+.mf-flash-stack--fluxo .mf-flash-close:focus-visible,
+.mf-flash-stack--fluxo .mf-flash-error:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (max-width: 600px) {
+  .mf-flash-stack--canto {
+    right: 12px;
+    bottom: 72px;
+    left: 12px;
+    width: auto;
+    max-width: none;
+  }
+
+  .mf-flash-stack--fluxo {
+    margin: 12px 16px 0;
+  }
 }
 
 .mf-flash-stack--footer {
@@ -1258,7 +1407,7 @@ body.page-password-change .mf-flash--leaving {
 }
 .pfa-btn-active-on:hover,
 .pfa-btn-active-on:focus {
-  background-color: var(--mf-green);
+  background-color: var(--mf-green);  /* 07/12/2026: verde cheio com texto branco (decisão do Ary) */
   color: #ffffff;
 }
 
@@ -1281,6 +1430,13 @@ body.page-password-change .mf-flash--leaving {
 .pfa-btn-edit:focus {
   background-color: var(--mf-amber-soft);
   color: var(--mf-amber);
+}
+/* 07/12/2026: no Carbono, o âmbar cheio do livro (#b86e00) é mais escuro que o de antes (#f59e0b); o tom
+   claro do tema (#f0a830) deixa o ícone perto do de antes (decisão do Ary: não trocar nem escurecer cor
+   por conta de contraste) */
+[data-theme="carbono"] .pfa-btn-edit:hover,
+[data-theme="carbono"] .pfa-btn-edit:focus {
+  color: var(--mf-amber-text);
 }
 
 /* Alias (Encaminhamento) — Ghost limpo neutro/contraste */
@@ -1359,13 +1515,14 @@ body.page-password-change .mf-flash--leaving {
   transition: width 200ms ease;
 }
 
-.quota_low { background-color: rgba(22, 163, 74, 0.34) !important; border-right: 2px solid var(--mf-green); }
-.quota_mid { background-color: rgba(217, 119, 6, 0.36) !important; border-right: 2px solid var(--mf-amber); }
-.quota_high { background-color: rgba(220, 38, 38, 0.34) !important; border-right: 2px solid var(--mf-red); }
+/* 07/12/2026: tons do livro da marca (o mesmo cheio nos dois temas) */
+.quota_low { background-color: rgba(23, 143, 69, 0.34) !important; border-right: 2px solid var(--mf-green); }
+.quota_mid { background-color: rgba(184, 110, 0, 0.36) !important; border-right: 2px solid var(--mf-amber); }
+.quota_high { background-color: rgba(229, 55, 42, 0.34) !important; border-right: 2px solid var(--mf-red); }
 
-[data-theme="carbono"] .quota_low { background-color: rgba(34, 197, 94, 0.34) !important; }
-[data-theme="carbono"] .quota_mid { background-color: rgba(245, 158, 11, 0.36) !important; }
-[data-theme="carbono"] .quota_high { background-color: rgba(239, 68, 68, 0.38) !important; }
+[data-theme="carbono"] .quota_low { background-color: rgba(23, 143, 69, 0.42) !important; }
+[data-theme="carbono"] .quota_mid { background-color: rgba(184, 110, 0, 0.44) !important; }
+[data-theme="carbono"] .quota_high { background-color: rgba(229, 55, 42, 0.40) !important; }
 
 .quota_label {
   position: relative;
@@ -2363,7 +2520,7 @@ h1, h2, h3, h4, h5, h6,
   border: 1px solid var(--mf-amber-border);
   border-radius: 999px;
   background: var(--mf-amber-soft);
-  color: #92400e; /* 6,25:1 sobre o âmbar suave no Creme (o --mf-amber-text dá 4,42:1) */
+  color: var(--mf-amber-text); /* 07/12/2026: #8a5200 dá 5,5:1 sobre o âmbar suave no Creme (antes #92400e fixo) */
   font-size: 12px;
   font-weight: 600;
   line-height: 18px;
@@ -2476,10 +2633,6 @@ h1, h2, h3, h4, h5, h6,
   letter-spacing: 0.03em;
   white-space: nowrap;
   user-select: all;
-}
-
-[data-theme="carbono"] .mf-selo-troca {
-  color: var(--mf-amber-text);
 }
 
 /* foco visível nos controles novos (o anel automático some no Carbono); vale também para o "Exportar CSV" */
