@@ -21,9 +21,12 @@
             <div id="motd" class="mf-flash-motd" data-mf-flash="sticky">{$CONF.motd_admin}</div>
         {/if}
 
-        {* Notices: glued to the title bar; on the login pages (no title bar) they sit on top of the footer *}
+        {* Notices (07/12/2026): errors in the flow, at the top of the content; success notices in a
+           card in the bottom corner, written after the page so the close button is not the first
+           focus stop after the header (the live region still announces it); on the login pages
+           (no title bar) both sit on top of the footer *}
         {if !$mf_auth_page}
-            {include file='flash_error.tpl'}
+            {include file='flash_error.tpl' mf_flash_parte='fluxo'}
         {/if}
         {if $smarty_template}
             {include file="$smarty_template.tpl"}
@@ -33,9 +36,12 @@
                 <p>({$smarty.server.PHP_SELF|escape:"html"})</p>
             </div>
         {/if}
+        {if !$mf_auth_page}
+            {include file='flash_error.tpl' mf_flash_parte='canto'}
+        {/if}
     </main>
     {if $mf_auth_page}
-        {include file='flash_error.tpl'}
+        {include file='flash_error.tpl' mf_flash_parte='todos'}
     {/if}
     {include file='footer.tpl'}
 {/strip}

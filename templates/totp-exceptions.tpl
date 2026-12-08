@@ -29,7 +29,7 @@
             <div class="btn-toolbar" role="toolbar">
 
                 <div class="pull-right">
-                    <a href="main.php" class="btn mr btn-secondary">{$PALANG.exit}</a>
+                    <a href="main.php" class="btn mr btn-secondary">{$PALANG.cancel}</a>
 
                     <button class="btn ml btn-lg btn-primary" type="submit" name="submit"
                             value="{$PALANG.pTotp_exceptions_add}">{$PALANG.pTotp_exceptions_add}</button>

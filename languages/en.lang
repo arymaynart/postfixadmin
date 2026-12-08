@@ -495,6 +495,7 @@ $PALANG['pLote_confirma_ip'] = 'Devices still using the old password will fail s
 $PALANG['pLote_quantas'] = 'Mailboxes: %s';
 $PALANG['pLote_confirmar'] = 'Change the passwords now';
 $PALANG['pLote_voltar'] = 'Go back without changing';
+$PALANG['mf_voltar'] = 'Back';
 $PALANG['pLote_resultado_titulo'] = 'Temporary passwords';
 $PALANG['pLote_resultado_texto'] = 'These passwords are shown only on this page: the panel keeps no copy of them. Download the spreadsheet before leaving, send each password only to the owner of the mailbox, telling them it only works in the webmail, and, once sent, delete the spreadsheet.';
 $PALANG['pLote_planilha'] = 'Download the spreadsheet';

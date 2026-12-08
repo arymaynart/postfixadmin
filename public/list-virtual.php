@@ -41,6 +41,26 @@ $smarty = PFASmarty::getInstance();
 
 $page_size = $CONF['page_size'];
 
+# mARTdesign (07/12/2026): o "Voltar" do cabeçalho leva de volta à tela de onde se chegou (o painel inicial ou a
+# lista de domínios), guardada na sessão; as abas, a busca e os formulários desta lista não mudam o destino
+$voltar_referer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+$voltar_ref = parse_url($voltar_referer);
+$voltar_host = ($voltar_ref['host'] ?? '') . (isset($voltar_ref['port']) ? ':' . $voltar_ref['port'] : '');
+if (!empty($voltar_ref['path']) && $voltar_host === ($_SERVER['HTTP_HOST'] ?? '')) {
+    # vale o endereço antigo (main.php, list.php?table=domain) e o limpo do model/Router.php (/main, /list/domain)
+    parse_str($voltar_ref['query'] ?? '', $voltar_query);
+    $voltar_path = rtrim($voltar_ref['path'], '/');
+    $voltar_base = basename($voltar_path);
+    if ($voltar_base === 'main.php' || $voltar_base === 'main') {
+        $_SESSION['list-virtual:voltar'] = 'main.php';
+    } elseif (($voltar_base === 'list.php' && ($voltar_query['table'] ?? '') === 'domain')
+        || substr($voltar_path, -12) === '/list/domain') {
+        $_SESSION['list-virtual:voltar'] = 'list.php?table=domain';
+    }
+}
+$voltar_url = $_SESSION['list-virtual:voltar'] ?? 'main.php';
+$voltar_rotulo = Config::lang($voltar_url === 'main.php' ? 'pMain_dashboard' : 'pAdminMenu_domain');
+
 $fDomain = safepost('fDomain', safeget('domain', safesession('list-virtual:domain')));
 if (safesession('list-virtual:domain') != $fDomain) {
     unset($_SESSION['list-virtual:limit']);
@@ -508,6 +528,8 @@ if (empty($_GET['domain'])) {
 $smarty->assign('admin_list', array());
 $smarty->assign('domain_list', $list_domains);
 $smarty->assign('domain_selected', $fDomain);
+$smarty->assign('voltar_url', $voltar_url);
+$smarty->assign('voltar_rotulo', $voltar_rotulo);
 $smarty->assign('nav_bar_alias', array('top' => $nav_bar_alias->display_top(), 'bottom' => $nav_bar_alias->display_bottom()), false);
 $smarty->assign('nav_bar_mailbox', array('top' => $nav_bar_mailbox->display_top(), 'bottom' => $nav_bar_mailbox->display_bottom()), false);
 

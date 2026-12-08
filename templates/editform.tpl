@@ -16,6 +16,7 @@
         <h1 class="mf-page-title">{$formtitle}</h1>
     </div>
     <div class="mf-page-header-actions">
+        <a class="mf-btn-secondary" href="{$cancelurl}">{$PALANG.cancel}</a>
         <button class="mf-btn-primary" type="submit" name="submit" form="pfa-edit-form">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
             {$submitbutton}
@@ -131,6 +132,7 @@
                     {/foreach}
                 </div>
                 <div class="mf-form-sheet-footer">
+                    <a class="mf-btn-secondary" href="{$cancelurl}">{$PALANG.cancel}</a>
                     <button class="mf-btn-primary" type="submit" name="submit">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                         {$submitbutton}
@@ -155,6 +157,9 @@
 
     // After a save with errors the page reloads at the top: bring the first field
     // with an error into view and put the focus on it, so the error is not missed.
+    // 07/12/2026: when the server notice sits in the flow (.mf-flash-stack--fluxo, at the
+    // top of the content), the page stays at the top so the notice is seen; the field gets
+    // the focus only if it fits on the screen, otherwise (phones) the notice itself does.
     (function () {
         var group = document.querySelector(".form-group.has-error");
         if (!group) {
@@ -163,6 +168,17 @@
         var field = group.querySelector("input, select, textarea");
         if (field) {
             field.setAttribute("aria-invalid", "true");
+        }
+        var notice = document.querySelector(".mf-flash-stack--fluxo .mf-flash-error");
+        if (notice) {
+            window.scrollTo(0, 0);
+            if (field && group.getBoundingClientRect().bottom <= window.innerHeight) {
+                field.focus({preventScroll: true});
+            } else {
+                notice.setAttribute("tabindex", "-1");
+                notice.focus({preventScroll: true});
+            }
+            return;
         }
         group.scrollIntoView({block: "center"});
         if (field) {

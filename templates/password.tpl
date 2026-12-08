@@ -31,9 +31,7 @@
             <div class="btn-toolbar" role="toolbar">
 
                 <div class="pull-right">
-                    {if $authentication_has_role.user}
-                        <a href="main.php" class="btn mr btn-secondary">{$PALANG.exit}</a>
-                    {/if}
+                    <a href="main.php" class="btn mr btn-secondary">{$PALANG.cancel}</a>
 
                     <button class="btn ml btn-lg btn-primary" type="submit" name="submit" value="{$PALANG.change_password}">{$PALANG.change_password}</button>
 

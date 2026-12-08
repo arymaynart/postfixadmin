@@ -63,7 +63,7 @@
             <div class="btn-toolbar" role="toolbar">
 
                 <div class="pull-right">
-                    <a href="{$return_url}" class="btn mr btn-secondary bg-info" title="Go back">{$PALANG.exit}</a>
+                    <a href="{$return_url}" class="btn mr btn-secondary">{$PALANG.cancel}</a>
 
                     <button class="mr btn mr-5 btn-danger " type="submit" name="action"
                             value="fBack">{$PALANG.pEdit_vacation_remove}</button>

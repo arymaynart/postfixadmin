@@ -249,6 +249,16 @@ if ($new) {
     $smarty->assign('submitbutton', Config::lang('save'));
 }
 
+# mARTdesign (07/12/2026): "Cancelar" leva para onde o "Salvar" levaria (a lista de onde se veio), sem gravar nada
+$cancelurl = $formconf['listview'];
+if ($formconf['listview'] == 'list-virtual.php') {
+    $cancel_bits = [];
+    $cancel_bits['domain'] = $_SESSION['list-virtual:domain'] ?? null;
+    $cancel_bits['limit'] = $_SESSION['list-virtual:limit'] ?? null;
+    $cancel_bits['tab'] = list_virtual_tab_for_table((string) $table, !$new && !empty($current['is_mailbox']));
+    $cancelurl .= '?' . http_build_query(array_filter($cancel_bits));
+}
+$smarty->assign('cancelurl', $cancelurl);
 $smarty->assign('struct', $form_fields);
 $smarty->assign('fielderror', $fielderror);
 $smarty->assign('table', $table);

@@ -14,7 +14,7 @@
         <div class="panel-footer">
             <div class="btn-toolbar" role="toolbar">
                 <div class="pull-right">
-                    <a href="login-mfa.php?abort=1" class="btn mr btn-secondary">{$PALANG.exit}</a>
+                    <a href="login-mfa.php?abort=1" class="btn mr btn-secondary">{$PALANG.cancel}</a>
                     <button class="btn ml btn-lg btn-primary" type="submit" name="submit" value="{$PALANG.MFA_submit}">{$PALANG.MFA_submit}</button>
                 </div>
             </div>

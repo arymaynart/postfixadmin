@@ -438,6 +438,7 @@ $PALANG['pLote_confirma_ip'] = 'Os aparelhos que ainda usam a senha antiga vão 
 $PALANG['pLote_quantas'] = 'Caixas: %s';
 $PALANG['pLote_confirmar'] = 'Trocar as senhas agora';
 $PALANG['pLote_voltar'] = 'Voltar sem trocar';
+$PALANG['mf_voltar'] = 'Voltar';
 $PALANG['pLote_resultado_titulo'] = 'Senhas provisórias';
 $PALANG['pLote_resultado_texto'] = 'Estas senhas aparecem só nesta página: o painel não guarda cópia delas. Baixe a planilha antes de sair, mande cada senha só para a pessoa dona da caixa, avisando que ela só funciona no webmail, e, depois de mandar, apague a planilha.';
 $PALANG['pLote_planilha'] = 'Baixar a planilha';

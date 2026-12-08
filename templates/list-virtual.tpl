@@ -16,6 +16,11 @@
 
 <div id="overview" class="mf-page-header">
     <div class="mf-page-header-left">
+        {* 07/12/2026: "← Domínios" ou "← Painel", a tela de onde se chegou (public/list-virtual.php) *}
+        <a class="mf-voltar-link" href="{$voltar_url}" aria-label="{$PALANG.mf_voltar|default:"Voltar"}: {$voltar_rotulo}">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            {$voltar_rotulo}
+        </a>
         <p class="mf-eyebrow">{$PALANG.pAdminMenu_virtual} · {$PALANG.pOverview_domain_label}</p>
         <h1 class="mf-page-title">
             {if isset($search._)}
