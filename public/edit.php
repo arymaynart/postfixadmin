@@ -267,6 +267,8 @@ if ($table == 'mailbox' && class_exists('WebmailPolicy')) {
     $webmail_groups = WebmailPolicy::formGroups($form_fields);
     $smarty->assign('webmail_groups', $webmail_groups);
     $smarty->assign('webmail_block_keys', WebmailPolicy::formFieldKeys($webmail_groups));
+    # the static files are cached for 30 days (nginx): the script address carries its date, like the custom CSS
+    $smarty->assign('webmail_js_v', (string) @filemtime(__DIR__ . '/permissoes-webmail.js'));
 }
 $smarty->assign('fielderror', $fielderror);
 $smarty->assign('table', $table);

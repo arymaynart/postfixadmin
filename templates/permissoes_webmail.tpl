@@ -83,4 +83,4 @@
     </div>
     {/foreach}
 </section>
-<script src="{$rel_path}permissoes-webmail.js"></script>
+<script src="{$rel_path}permissoes-webmail.js{if $webmail_js_v}?v={$webmail_js_v}{/if}"></script>
