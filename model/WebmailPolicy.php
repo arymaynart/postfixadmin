@@ -58,6 +58,111 @@ class WebmailPolicy
         ],
     ];
 
+    /**
+     * How the mailbox form shows the permissions (templates/permissoes_webmail.tpl): one tab per
+     * group and, in each group, one item per resource. An item is a switch that shows the resource
+     * ("on" = allowed) and, when the resource has settings, a gear that opens them in a dialog.
+     *
+     * 'switch' is the form field of the switch; 'on' and 'off' are the values it posts. The field
+     * keeps its own meaning (webmail_forward_external = 1 blocks), so the command line, the tests
+     * and a form opened before an update all agree; only the screen shows it the other way round.
+     * 'settings' is the form field opened by the gear (optional). The other entries are $PALANG
+     * keys. A new resource: a catalog key above, its form field(s) in MailboxHandler and an item
+     * here, in an existing group or in a new one (a new tab).
+     */
+    public const FORM_GROUPS = [
+        'forward' => [
+            'label' => 'pWebmail_group_forward',
+            'items' => [
+                [
+                    'switch' => 'webmail_forward_external',
+                    'on' => '0',
+                    'off' => '1',
+                    'label' => 'pWebmail_forward_external_switch',
+                    'desc' => 'pWebmail_forward_external_switch_desc',
+                    // shown in the item itself, never only in the dialog: what the switch does not undo
+                    'existing' => 'pWebmail_forward_existing',
+                    'settings' => 'webmail_forward_allowed_domains',
+                    'settings_button' => 'pWebmail_forward_settings_button',
+                    'settings_title' => 'pWebmail_forward_allowed_domains_title',
+                    'settings_desc' => 'pWebmail_forward_allowed_domains_dialog_desc',
+                    'settings_hint' => 'pWebmail_forward_allowed_domains_hint',
+                    'limits_title' => 'pWebmail_forward_limits_title',
+                    'limits' => 'pWebmail_forward_limits',
+                    'summary_on' => 'pWebmail_forward_summary_on',
+                    'summary_list' => 'pWebmail_forward_summary_list',
+                    'summary_empty' => 'pWebmail_forward_summary_empty',
+                    'summary_more' => 'pWebmail_forward_summary_more',
+                ],
+            ],
+        ],
+    ];
+
+    /** entries of a FORM_GROUPS item that are form values or field names, not $PALANG keys */
+    private const FORM_ITEM_RAW = ['switch', 'on', 'off', 'settings'];
+
+    /** entries a FORM_GROUPS item may leave out */
+    private const FORM_ITEM_OPTIONAL = [
+        'desc', 'existing', 'limits_title', 'limits', 'settings', 'settings_button', 'settings_title',
+        'settings_desc', 'settings_hint', 'summary_on', 'summary_list', 'summary_empty', 'summary_more',
+    ];
+
+    /**
+     * The groups of FORM_GROUPS whose switch field the form shows and lets edit, with the texts
+     * already translated. A settings field the form does not show is dropped from its item.
+     *
+     * @param array<string, array> $struct the form fields (PFAHandler::getStruct())
+     * @return list<array{id: string, label: string, items: list<array<string, string>>}>
+     */
+    public static function formGroups(array $struct): array
+    {
+        $shown = function (string $field) use ($struct): bool {
+            return $field !== '' && !empty($struct[$field]['display_in_form']) && !empty($struct[$field]['editable']);
+        };
+        $groups = [];
+        foreach (self::FORM_GROUPS as $id => $group) {
+            $items = [];
+            foreach ($group['items'] as $item) {
+                if (!$shown($item['switch'])) {
+                    continue;
+                }
+                # the template reads every entry: an item without one of them gets an empty text
+                $out = array_fill_keys(self::FORM_ITEM_OPTIONAL, '');
+                foreach ($item as $k => $v) {
+                    $out[$k] = in_array($k, self::FORM_ITEM_RAW, true) ? (string) $v : Config::lang($v);
+                }
+                if (!$shown($out['settings'] ?? '')) {
+                    $out['settings'] = '';
+                }
+                $items[] = $out;
+            }
+            if (count($items) > 0) {
+                $groups[] = ['id' => (string) $id, 'label' => Config::lang($group['label']), 'items' => $items];
+            }
+        }
+        return $groups;
+    }
+
+    /**
+     * The form fields shown by the permissions block (so that the generic form leaves them out).
+     *
+     * @param list<array{items: list<array<string, string>>}> $groups from formGroups()
+     * @return array<string, int> field => 1
+     */
+    public static function formFieldKeys(array $groups): array
+    {
+        $keys = [];
+        foreach ($groups as $group) {
+            foreach ($group['items'] as $item) {
+                $keys[$item['switch']] = 1;
+                if ($item['settings'] !== '') {
+                    $keys[$item['settings']] = 1;
+                }
+            }
+        }
+        return $keys;
+    }
+
     /** @var bool whether the last read of the table worked (see formValuesFor()) */
     public static $lastReadOk = true;
 
