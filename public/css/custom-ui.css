@@ -841,6 +841,11 @@ select[multiple].form-control {
   min-height: 110px;
 }
 
+/* a alça só cresce para baixo: na largura, a área de texto passava da coluna no celular */
+textarea.form-control {
+  resize: vertical;
+}
+
 .mf-input:focus,
 .mf-select:focus,
 .form-control:focus {
@@ -2635,8 +2640,10 @@ h1, h2, h3, h4, h5, h6,
   user-select: all;
 }
 
-/* foco visível nos controles novos (o anel automático some no Carbono); vale também para o "Exportar CSV" */
+/* foco visível nos controles novos (o anel automático some no Carbono); vale também para o "Exportar CSV"
+   e para as caixas de marcar do formulário de edição (Ativo, boas-vindas, bloqueio do webmail) */
 .list-col-select input[type="checkbox"]:focus-visible,
+.mf-form-sheet input[type="checkbox"]:focus-visible,
 .mf-btn-gerar:focus-visible,
 a.mf-btn-secondary:focus-visible {
   outline: 2px solid var(--mf-accent);

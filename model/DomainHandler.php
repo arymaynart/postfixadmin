@@ -2,6 +2,9 @@
 
 # $Id$
 
+// mARTdesign: webmail permissions (explicit include, see MailboxHandler.php)
+require_once __DIR__ . '/WebmailPolicy.php';
+
 /**
  * Handlers User level alias actions - e.g. add alias, get aliases, update etc.
  */
@@ -347,6 +350,11 @@ class DomainHandler extends PFAHandler
             db_delete('mailbox_app_password',   'username', $this->id, "OR username $like_domain");
         } catch (\Throwable $e) {
             error_log('DomainHandler::delete() optional TOTP/app-password cleanup skipped: ' . $e->getMessage());
+        }
+        try {
+            WebmailPolicy::deleteDomain($this->id); # mARTdesign: webmail permissions of the domain's mailboxes
+        } catch (\Throwable $e) {
+            error_log('DomainHandler::delete() webmail_policy cleanup skipped: ' . $e->getMessage());
         }
 
         # finally delete the domain

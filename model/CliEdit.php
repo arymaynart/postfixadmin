@@ -104,7 +104,12 @@ class CliEdit extends Shell
         $form_fields = $handler->getStruct();
 
         foreach ($form_fields as $key => $field) {
-            if ($field['editable'] && $field['display_in_form'] && $key != $id_field) {
+            if ($field['editable'] && $field['display_in_form'] && $key != $id_field && $field['type'] != 'hidn') { # mARTdesign: 'hidn' = hidden form field
+                if (!$this->new && strpos($key, 'webmail_') === 0) {
+                    # mARTdesign: a yes/no question cannot say "keep": the webmail permissions are kept in
+                    # interactive edits (change them with --webmail-forward-external / --webmail-forward-allowed-domains)
+                    continue;
+                }
                 while (true) { # endlees loop - except if input is valid
                     $question = $field['label'] . ':';
                     if ($field['desc'] != '') {
@@ -153,8 +158,8 @@ class CliEdit extends Shell
                         return 1;
                     }
 
-                    if ($values[$key] == '' && (!$this->new)) { # edit mode
-                        unset($values[$key]); # empty input - don't change
+                    if (($values[$key] == '' || $values[$key] === array()) && (!$this->new)) { # edit mode
+                        unset($values[$key]); # empty input (also an empty list) - don't change
                     }
 
                     # always use a fresh handler to avoid problems with previous error messages
@@ -200,6 +205,10 @@ class CliEdit extends Shell
         $this->out("");
         $this->out($handler->infomsg);
         $this->hr();
+        if (count($handler->errormsg)) { # mARTdesign: saved, but a part failed (e.g. the webmail permissions)
+            $this->err($handler->errormsg);
+            return 1;
+        }
         return 0;
     }
 
@@ -242,7 +251,7 @@ class CliEdit extends Shell
         $id_field = $handler->getId_field();
 
         foreach ($form_fields as $key => $field) {
-            if ($field['editable'] && $field['display_in_form'] && $key != $id_field) {
+            if ($field['editable'] && $field['display_in_form'] && $key != $id_field && $field['type'] != 'hidn') { # mARTdesign: 'hidn' = hidden form field
                 $optkey = str_replace('_', '-', $key);
                 $this->out("        --$optkey");
                 $this->out("            " . $field['label']);

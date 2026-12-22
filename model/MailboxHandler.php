@@ -2,6 +2,10 @@
 
 # $Id$
 
+// mARTdesign: webmail permissions (explicit include: the classmap in vendor/ is not
+// regenerated on the server when the fork is updated with git)
+require_once __DIR__ . '/WebmailPolicy.php';
+
 /**
  * Simple class to represent a user.
  */
@@ -74,6 +78,22 @@ class MailboxHandler extends PFAHandler
             'password_expiry' => self::pacol(0, 0, (int)Config::bool('password_expiration'), 'ts', 'password_expiration', ''),
             # mARTdesign: 1 = the password was defined by an admin; the user must create their own (see preSave())
             'must_change_password' => self::pacol(0, 0, 0, 'bool', '', '', 0),
+            # mARTdesign: webmail permissions (stored in webmail_policy by postSave(), read in
+            # read_from_db_postprocess(); see model/WebmailPolicy.php and DOCUMENTS/WEBMAIL_POLICY.md)
+            'webmail_forward_external' => self::pacol(1, 1, 0, 'bool', 'pWebmail_forward_external', 'pWebmail_forward_external_desc', 0,
+                /*options*/ array(),
+                /*not_in_db*/ 1),
+            'webmail_forward_allowed_domains' => self::pacol(1, 1, 0, 'txtl', 'pWebmail_forward_allowed_domains', 'pWebmail_forward_allowed_domains_desc', array(),
+                /*options*/ array(),
+                /*not_in_db*/ 1),
+            # 'ok:<fingerprint of what was read>' when the permissions above were read from the table,
+            # 'erro' when the read failed and the form shows the defaults ('ok', the default, for a new
+            # mailbox). It travels with the form (hidden field, type 'hidn') and with $handler->result,
+            # so that a save based on a failed or old read never changes the permissions (see postSave()
+            # and WebmailPolicy::saveFromForm()).
+            'webmail_policy_read' => self::pacol(1, 1, 0, 'hidn', '', '', 'ok',
+                /*options*/ array(),
+                /*not_in_db*/ 1),
             # TODO: add virtual 'notified' column and allow to display who received a vacation response?
         );
 
@@ -280,6 +300,23 @@ class MailboxHandler extends PFAHandler
                 }
             }
         }
+
+        # mARTdesign: webmail permissions, one query for all the rows
+        $webmail = WebmailPolicy::formValuesFor(array_map('strval', array_keys($db_result)));
+        foreach ($webmail as $username => $fields) {
+            if (isset($db_result[$username])) {
+                $db_result[$username] = array_merge($db_result[$username], $fields);
+            }
+        }
+        static $warned = false;
+        if (!WebmailPolicy::$lastReadOk && count($db_result) === 1 && PHP_SAPI !== 'cli' && !$warned) {
+            # one mailbox read (its edit form): the form shows the defaults; say so, once per request
+            # (a save will not change the permissions, see postSave()). Lists of mailboxes (fetchmail,
+            # DKIM) do not warn.
+            $warned = true;
+            flash_error(Config::lang('pWebmail_policy_read_error'));
+        }
+
         return $db_result;
     }
 
@@ -365,6 +402,30 @@ class MailboxHandler extends PFAHandler
         if (array_key_exists('quota', $this->values)) {
             $this->values['quota'] = (int)$this->values['quota'];
         }
+        # mARTdesign: keep the allowed domains normalised (lower case, no repeats, no leading "@")
+        if (array_key_exists('webmail_forward_allowed_domains', $this->values)) {
+            $this->values['webmail_forward_allowed_domains'] =
+                WebmailPolicy::normalizeDomains($this->values['webmail_forward_allowed_domains'])['ok'];
+        }
+    }
+
+    /**
+     * mARTdesign: every line of the allowed domains must be a domain name (one per line).
+     * @param string $field
+     * @param mixed $val
+     */
+    protected function _validate_webmail_forward_allowed_domains($field, $val)
+    {
+        $check = WebmailPolicy::normalizeDomains(is_array($val) || is_string($val) ? $val : []);
+        if (count($check['invalid']) > 0) {
+            $this->errormsg[$field] = Config::lang_f('pWebmail_forward_allowed_domains_invalid', implode(', ', $check['invalid']));
+            return false;
+        }
+        if ($check['too_many']) {
+            $this->errormsg[$field] = Config::lang_f('pWebmail_forward_allowed_domains_too_many', (string) WebmailPolicy::MAX_DOMAINS);
+            return false;
+        }
+        return true;
     }
 
     // Could perhaps also use _validate_local_part($new_value) { .... }
@@ -381,6 +442,39 @@ class MailboxHandler extends PFAHandler
 
     protected function postSave(): bool
     {
+        # mARTdesign: webmail permissions. Only the keys whose value really changes are written
+        # (WebmailPolicy reads the table again), so a screen that saves the mailbox with the values
+        # it has just read (batch password change, password recovery, any edit) never changes them.
+        # A failure is reported, but the mailbox itself was saved: the operation stays a success.
+        $webmail_fields_present = array_key_exists('webmail_forward_external', $this->values)
+            || array_key_exists('webmail_forward_allowed_domains', $this->values);
+        $marker = (string) ($this->values['webmail_policy_read'] ?? 'ok');
+        $shownFingerprint = preg_match('/^ok:([0-9a-f]{16})$/', $marker, $m) ? $m[1] : null;
+        if ($marker !== 'ok' && $shownFingerprint === null) {
+            # the values come from a failed read (the defaults): never write them
+            if ($webmail_fields_present) {
+                error_log('MailboxHandler::postSave() webmail_policy: not saved, the values came from a failed read');
+                $this->errormsg[] = Config::lang('pWebmail_policy_save_error');
+            }
+        } else {
+            try {
+                $mbDomain = substr((string) strrchr($this->id, '@'), 1);
+                $webmail_changes = WebmailPolicy::saveFromForm($this->id, $mbDomain, $this->values, $shownFingerprint);
+                if (count($webmail_changes) > 0) {
+                    try {
+                        db_log($mbDomain, 'edit_webmail_policy', WebmailPolicy::logLine($this->id, $webmail_changes));
+                    } catch (\Throwable $e) {
+                        error_log('MailboxHandler::postSave() webmail_policy log: ' . $e->getMessage());
+                    }
+                }
+            } catch (WebmailPolicyConflict $e) {
+                $this->errormsg[] = Config::lang('pWebmail_policy_changed');
+            } catch (\Throwable $e) {
+                error_log('MailboxHandler::postSave() webmail_policy: ' . $e->getMessage());
+                $this->errormsg[] = Config::lang('pWebmail_policy_save_error');
+            }
+        }
+
         if ($this->new) {
             if (!$this->mailbox_post_script()) {
                 # return false; # TODO: should this be fatal?
@@ -455,6 +549,11 @@ class MailboxHandler extends PFAHandler
             db_delete('mailbox_app_password', 'username', $this->id);
         } catch (\Throwable $e) {
             error_log('MailboxHandler::delete() optional TOTP/app-password cleanup skipped: ' . $e->getMessage());
+        }
+        try {
+            WebmailPolicy::deleteMailbox($this->id); # mARTdesign: webmail permissions
+        } catch (\Throwable $e) {
+            error_log('MailboxHandler::delete() webmail_policy cleanup skipped: ' . $e->getMessage());
         }
         db_delete($this->db_table, $this->id_field, $this->id); # finally delete the mailbox
 

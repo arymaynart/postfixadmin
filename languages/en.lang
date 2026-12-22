@@ -617,6 +617,18 @@ $PALANG['pPassword_back_to_login'] = 'Back to login';
 
 $PALANG['pLogin_eyebrow_generic'] = 'E-mail Panel';
 
+# mARTdesign: webmail permissions (model/WebmailPolicy.php, DOCUMENTS/WEBMAIL_POLICY.md)
+$PALANG['pWebmail_forward_external'] = 'Webmail: block redirecting outside the domain';
+$PALANG['pWebmail_forward_external_desc'] = 'When checked, the webmail refuses, for this mailbox, what sends whole messages outside the domain and the exceptions below: new or changed filters that redirect or copy, the Bcc of the identities, Reply-To, Followup-To (when writing) and "Resend". It does not reach a filter saved before (disable or delete it in the webmail), rules made in Outlook or on the phone, or the forwarding of this panel. Writing, replying and forwarding stay free.';
+$PALANG['pWebmail_forward_allowed_domains'] = 'Webmail: exceptions to the block';
+$PALANG['pWebmail_forward_allowed_domains_desc'] = 'Domains that stay allowed when the block above is checked, one per line (such as company.com; the exact domain, without its subdomains). The mailbox domain itself is already allowed. Without the block, this list has no effect.';
+$PALANG['pWebmail_forward_allowed_domains_invalid'] = 'Not domains: %s. Write only the domain, such as company.com, one per line.';
+$PALANG['pWebmail_policy_save_error'] = 'The mailbox was saved, but the webmail permissions did not change. Please try again.';
+$PALANG['pWebmail_policy_read_error'] = 'The webmail permissions of this mailbox could not be read. The webmail fields show the defaults (no block), which may not be what is stored; if you save now, the permissions do not change.';
+$PALANG['pWebmail_policy_changed'] = 'The webmail permissions of this mailbox changed after you opened the form, and your changes to them were not saved. Open the mailbox again, check and save once more.';
+$PALANG['pWebmail_forward_allowed_domains_too_many'] = 'The limit is %s exceptions. Please shorten the list.';
+$PALANG['pViewlog_action_edit_webmail_policy'] = 'edit webmail permissions';
+
 $PALANG['please_keep_this_as_last_entry'] = ''; # needed for language-check.sh
 /* vim: set expandtab ft=php softtabstop=3 tabstop=3 shiftwidth=3: */
 ?>
