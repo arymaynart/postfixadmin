@@ -82,6 +82,38 @@ if (isset($CONF['configured']) && !defined('PHPUNIT_TEST')) {
 
 Config::getInstance()->setAll($CONF);
 
+// mARTdesign: the users area (/users/) can be switched off with $CONF['users_area'] = 'NO'
+// (see config.inc.php). public/router.php already refuses those routes; this is the check
+// that holds in every case: direct requests to public/users/*.php, the scripts shared with
+// the admin area (which pick the users context when "/users/" appears anywhere in the
+// request URI, query string included) and sessions opened in the users area before it was
+// switched off (they are emptied here, and the request goes on as a fresh visitor, so an
+// admin using the same browser is not turned away).
+if (PHP_SAPI !== 'cli') {
+    $pfaUsersAreaOn = Router::usersAreaEnabledValue(
+        Config::has('users_area'),
+        Config::has('users_area') ? Config::read('users_area') : null
+    );
+    if (!$pfaUsersAreaOn) {
+        $pfaRoles = $_SESSION['sessid']['roles'] ?? [];
+        if (is_array($pfaRoles) && in_array('user', $pfaRoles, true) && session_status() === PHP_SESSION_ACTIVE) {
+            $_SESSION = ['flash' => []];
+            session_regenerate_id(true);
+        }
+        $pfaBasePath = Config::has('base_url_path') ? (string) Config::read('base_url_path') : '';
+        if (Router::isUsersAreaRequest(
+            (string) ($_SERVER['REQUEST_URI'] ?? ''),
+            (string) ($_SERVER['SCRIPT_FILENAME'] ?? ''),
+            $pfaBasePath
+        )) {
+            http_response_code(404);
+            header('Content-Type: text/plain; charset=UTF-8');
+            echo '404 Not Found';
+            exit;
+        }
+    }
+}
+
 $PALANG = [];
 
 require_once("$incpath/languages/language.php");

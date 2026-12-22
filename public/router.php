@@ -47,6 +47,16 @@ if ($route === null) {
     exit;
 }
 
+// mARTdesign: users area switched off by $CONF['users_area'] = 'NO' in config.local.php
+// (common.php checks it again with the full configuration)
+if ($route['user_context'] && isset($localSnippet) && is_string($localSnippet)
+    && Router::isUsersAreaDisabledInSnippet($localSnippet)) {
+    http_response_code(404);
+    header('Content-Type: text/plain; charset=UTF-8');
+    echo '404 Not Found';
+    exit;
+}
+
 $targetDir = $route['user_context'] ? (__DIR__ . '/users') : __DIR__;
 $targetFile = $targetDir . '/' . $route['script'];
 

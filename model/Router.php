@@ -117,6 +117,90 @@ class Router
     }
 
     /**
+     * Whether a $CONF['users_area'] value keeps the users area on. Only true, 'YES' or
+     * 'TRUE' (any case, surrounding spaces ignored) keep it on; any other value (including
+     * 'NO', false, 0 and typos) switches it off, without raising an error. A missing key
+     * ($present = false) keeps the default of config.inc.php: on.
+     *
+     * @param mixed $value
+     */
+    public static function usersAreaEnabledValue(bool $present, $value): bool
+    {
+        if (!$present || $value === true) {
+            return true;
+        }
+        if (is_string($value)) {
+            $v = strtoupper(trim($value));
+            return $v === 'YES' || $v === 'TRUE';
+        }
+        return false;
+    }
+
+    /**
+     * Whether the last uncommented $CONF['users_area'] assignment that starts a line in a PHP
+     * config snippet switches the users area off, with the same rule as usersAreaEnabledValue()
+     * (only YES/TRUE/true keep it on). No assignment: the area stays on.
+     * Write the key in the simple form ($CONF['users_area'] = 'NO';) in config.local.php;
+     * common.php checks the real value again with the full configuration.
+     */
+    public static function isUsersAreaDisabledInSnippet(string $snippet): bool
+    {
+        if (preg_match_all('/^\s*\$CONF\s*\[\s*[\'"]users_area[\'"]\s*\]\s*=\s*(.+?)\s*;/m', $snippet, $m)) {
+            $raw = trim((string) end($m[1]));
+            if (preg_match('/^([\'"])(.*)\1$/s', $raw, $q)) {
+                return !self::usersAreaEnabledValue(true, $q[2]);
+            }
+            return strtolower($raw) !== 'true';
+        }
+        return false;
+    }
+
+    /**
+     * Whether a web request belongs to the users area. Three tests, so that nothing reaches
+     * the area while it is switched off:
+     *  - the raw request URI contains "/users/" anywhere, query string included: this is how
+     *    the scripts shared with the admin area (users/password-change.php and
+     *    users/password-recover.php) choose the users context;
+     *  - the decoded path, before the query string, is "/users" or below it (after the base
+     *    path), so "//users", "/users%2Flogin" and the like are caught too;
+     *  - the script being run lives in public/users/ (direct requests, without the router).
+     */
+    public static function isUsersAreaRequest(string $rawRequestUri, string $scriptFilename = '', string $basePath = ''): bool
+    {
+        if (strpos($rawRequestUri, '/users/') !== false) {
+            return true;
+        }
+
+        $rawPath = explode('?', $rawRequestUri, 2)[0];
+        if (self::isUserContextPath(rawurldecode($rawPath), $basePath)) {
+            return true;
+        }
+
+        $scriptDir = dirname(str_replace('\\', '/', $scriptFilename));
+        return $scriptFilename !== '' && basename($scriptDir) === 'users';
+    }
+
+    /**
+     * Whether a request path (without the query string) belongs to the users area:
+     * "/users" or anything below "/users/", after the optional base path. Covers clean
+     * URLs ("/users/login") and direct script paths ("/users/login.php").
+     */
+    public static function isUserContextPath(string $requestPath, string $basePath = ''): bool
+    {
+        $base = self::normalizeBasePath($basePath);
+        $path = (string) preg_replace('#/+#', '/', '/' . ltrim($requestPath, '/'));
+
+        if ($base !== '') {
+            if (strpos($path, $base . '/') !== 0) {
+                return false;
+            }
+            $path = substr($path, strlen($base));
+        }
+
+        return $path === '/users' || strpos($path, '/users/') === 0;
+    }
+
+    /**
      * Resolve an incoming clean URL path to a target script and route parameters.
      *
      * @return array{script: string, user_context: bool, params: array<string, string>}|null
