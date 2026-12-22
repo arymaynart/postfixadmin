@@ -144,6 +144,7 @@ $CONF['database_tables'] = array (
     'quota2' => 'quota2',
     'dkim' => 'dkim',
     'dkim_signing' => 'dkim_signing',
+    'webmail_policy' => 'webmail_policy', // mARTdesign: webmail permissions (model/WebmailPolicy.php)
 );
 
 // Site Admin

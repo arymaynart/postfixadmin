@@ -612,6 +612,18 @@ $PALANG['pPassword_back_to_login'] = 'Voltar ao login';
 
 $PALANG['pLogin_eyebrow_generic'] = 'Painel de E-mail';
 
+# mARTdesign: permissões do webmail (model/WebmailPolicy.php, DOCUMENTS/WEBMAIL_POLICY.md)
+$PALANG['pWebmail_forward_external'] = 'Webmail: bloquear redirecionamento para fora do domínio';
+$PALANG['pWebmail_forward_external_desc'] = 'Marcado, o webmail recusa nesta caixa o que manda a mensagem inteira para fora do domínio e das exceções abaixo: filtro novo ou alterado que redireciona ou copia, o Cco das identidades, o "Responder para", o "Encaminhar para" da tela de escrever e o "Re-enviar". Não alcança o filtro gravado antes (desative ou apague no webmail), as regras do Outlook ou do celular nem o encaminhamento deste painel. Escrever, responder e encaminhar continuam livres.';
+$PALANG['pWebmail_forward_allowed_domains'] = 'Webmail: exceções ao bloqueio';
+$PALANG['pWebmail_forward_allowed_domains_desc'] = 'Domínios que continuam liberados quando o bloqueio acima está marcado, um por linha (como empresa.com.br; vale o domínio exato, sem os subdomínios). O domínio da própria caixa já está liberado. Sem o bloqueio, esta lista não tem efeito.';
+$PALANG['pWebmail_forward_allowed_domains_invalid'] = 'Itens que não são domínios: %s. Escreva só o domínio, como empresa.com.br, um por linha.';
+$PALANG['pWebmail_policy_save_error'] = 'A caixa foi salva, mas as permissões do webmail não mudaram. Tente de novo.';
+$PALANG['pWebmail_policy_read_error'] = 'Não foi possível ler as permissões do webmail desta caixa. Os campos do webmail mostram o padrão (sem bloqueio), que pode não ser o que está gravado; se você salvar agora, as permissões não mudam.';
+$PALANG['pWebmail_policy_changed'] = 'As permissões do webmail desta caixa mudaram depois que você abriu a tela, e as suas mudanças nelas não foram gravadas. Abra a caixa de novo, confira e salve outra vez.';
+$PALANG['pWebmail_forward_allowed_domains_too_many'] = 'O limite é de %s exceções. Diminua a lista.';
+$PALANG['pViewlog_action_edit_webmail_policy'] = 'alterar permissões do webmail';
+
 $PALANG['please_keep_this_as_last_entry'] = ''; # needed for language-check.sh
 /* vim: set expandtab ft=php softtabstop=3 tabstop=3 shiftwidth=3: */
 ?>

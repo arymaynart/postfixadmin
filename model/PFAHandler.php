@@ -780,6 +780,12 @@ abstract class PFAHandler
                 continue;
             }
 
+            # mARTdesign: fields that are not columns of the table cannot be searched (SQL error)
+            if (!empty($this->struct[$key]['not_in_db'])) {
+                $this->errormsg[] = "Ignoring search field $key (not in the database table)";
+                continue;
+            }
+
             # allow only access to fields the user can access to avoid information leaks via search parameters
             if (isset($this->struct[$key]) && ($this->struct[$key]['display_in_list'] || $this->struct[$key]['display_in_form'])) {
                 $real_condition[$key] = $value;

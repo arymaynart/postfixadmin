@@ -2504,3 +2504,72 @@ function upgrade_1855()
 {
     _db_add_field('mailbox', 'must_change_password', '{BOOLEAN}', 'password');
 }
+
+/**
+ * mARTdesign: webmail permissions per mailbox (model/WebmailPolicy.php), one row per
+ * configured key; no row = the default (today's behaviour). Read by the Roundcube fork.
+ * @return void
+ */
+function upgrade_1856_mysql()
+{
+    $table = table_by_key('webmail_policy');
+    db_query_parsed("
+        CREATE TABLE {IF_NOT_EXISTS} $table (
+            `id` {AUTOINCREMENT} {PRIMARY},
+            `scope` varchar(16) NOT NULL DEFAULT 'mailbox',
+            `target` varchar(255) NOT NULL,
+            `domain` varchar(255) NOT NULL,
+            `name` varchar(64) NOT NULL,
+            `value` text NOT NULL,
+            `created` {DATETIME},
+            `modified` {DATETIME},
+            UNIQUE KEY scope_target_name (`scope`,`target`,`name`),
+            KEY domain (`domain`)
+        ) {INNODB} {UTF-8}
+    ");
+}
+
+function upgrade_1856_pgsql()
+{
+    $table = table_by_key('webmail_policy');
+    if (!_pgsql_object_exists($table)) {
+        db_query_parsed("
+            CREATE TABLE {IF_NOT_EXISTS} $table (
+                id {AUTOINCREMENT} {PRIMARY},
+                scope varchar(16) NOT NULL DEFAULT 'mailbox',
+                target varchar(255) NOT NULL,
+                domain varchar(255) NOT NULL,
+                name varchar(64) NOT NULL,
+                value text NOT NULL,
+                created {DATETIME},
+                modified {DATETIME}
+            )
+        ");
+    }
+    # each index on its own, so that a second run creates the one that is missing
+    if (!_pgsql_object_exists('webmail_policy_scope_target_name')) {
+        db_query_parsed("CREATE UNIQUE INDEX webmail_policy_scope_target_name ON $table (scope,target,name)");
+    }
+    if (!_pgsql_object_exists('webmail_policy_domain')) {
+        db_query_parsed("CREATE INDEX webmail_policy_domain ON $table (domain)");
+    }
+}
+
+function upgrade_1856_sqlite()
+{
+    $table = table_by_key('webmail_policy');
+    db_query_parsed("
+        CREATE TABLE {IF_NOT_EXISTS} $table (
+            id {AUTOINCREMENT},
+            scope varchar(16) NOT NULL DEFAULT 'mailbox',
+            target varchar(255) NOT NULL,
+            domain varchar(255) NOT NULL,
+            name varchar(64) NOT NULL,
+            value text NOT NULL,
+            created {DATETIME},
+            modified {DATETIME}
+        )
+    ");
+    db_query_parsed("CREATE UNIQUE INDEX {IF_NOT_EXISTS} webmail_policy_scope_target_name ON $table (scope,target,name)");
+    db_query_parsed("CREATE INDEX {IF_NOT_EXISTS} webmail_policy_domain ON $table (domain)");
+}

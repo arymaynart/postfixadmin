@@ -34,7 +34,9 @@
 
                     {foreach key=key item=field from=$struct}
                         {if $field.display_in_form == 1}
-                            {if $table == 'foo' && $key == 'bar'}
+                            {if $field.type == 'hidn'}
+                                <input type="hidden" name="value[{$key}]" value="{$value_{$key}}"/>
+                            {elseif $table == 'foo' && $key == 'bar'}
                                 <div class="form-group">Special handling (complete table row) for {$table} / {$key}</div>
                             {else}
                                 <div class="form-group {if $fielderror.{$key}}has-error{/if}">
@@ -54,7 +56,7 @@
                                             {elseif $field.type == 'bool'}
                                                 <div class="checkbox"><label>
                                                     <input type="checkbox" value='1' id="{$key}"
-                                                           name="value[{$key}]"{if {$value_{$key}} == 1} checked="checked"{/if}/>
+                                                           name="value[{$key}]"{if {$value_{$key}} == 1} checked="checked"{/if}{if $fielderror.{$key} || $field.desc} aria-describedby="ajuda-{$key}"{/if}/>
                                                 </label></div>
                                             {elseif $field.type == 'enum'}
                                                 <select class="form-control" name="value[{$key}]" id="{$key}">
@@ -105,14 +107,15 @@
                                                 {if $key == 'password'}{include file="forca_senha.tpl" forca_id="password"}{/if}
                                                 {if $key == 'password' && $table == 'mailbox'}<span id="password-gerada" class="help-block mf-gerar-aviso" aria-live="polite"></span>{/if}
                                             {elseif $field.type == 'txtl'}
-                                                <textarea class="form-control" rows="8" cols="35"
-                                                          name="value[{$key}]">{foreach key=key2 item=field2 from=$value_{$key}}{$field2}&#10;{/foreach}</textarea>
+                                                {if $key == 'webmail_forward_allowed_domains'}{assign var=mf_linhas value=$value_webmail_forward_allowed_domains|@count}{/if}
+                                                <textarea class="form-control" rows="{if $key == 'webmail_forward_allowed_domains'}{if $mf_linhas >= 12}12{elseif $mf_linhas >= 4}{$mf_linhas + 1}{else}4{/if}{else}8{/if}" cols="35" id="{$key}"
+                                                          name="value[{$key}]"{if $fielderror.{$key} || $field.desc} aria-describedby="ajuda-{$key}"{/if}>{foreach key=key2 item=field2 from=$value_{$key}}{$field2}&#10;{/foreach}</textarea>
                                             {elseif $field.type == 'txta'}
-                                                <textarea class="form-control" rows="8" cols="35"
-                                                          name="value[{$key}]">{$value_{$key}}</textarea>
+                                                <textarea class="form-control" rows="8" cols="35" id="{$key}"
+                                                          name="value[{$key}]"{if $fielderror.{$key} || $field.desc} aria-describedby="ajuda-{$key}"{/if}>{$value_{$key}}</textarea>
                                             {else}
-                                                <input class="form-control" type="text" name="value[{$key}]"
-                                                       value="{$value_{$key}}"/>
+                                                <input class="form-control" type="text" name="value[{$key}]" id="{$key}"
+                                                       value="{$value_{$key}}"{if $fielderror.{$key} || $field.desc} aria-describedby="ajuda-{$key}"{/if}/>
                                             {/if}
                                         {/if}
 
@@ -120,9 +123,9 @@
                                             <span class="help-block">Special handling (td content) for {$table} / {$key}</span>
                                         {else}
                                             {if $fielderror.{$key}}
-                                                <span class="help-block">{$fielderror.{$key}}</span>
+                                                <span class="help-block" id="ajuda-{$key}">{$fielderror.{$key}}</span>
                                             {elseif $field.desc}
-                                                <span class="help-block">{$field.desc}</span>
+                                                <span class="help-block" id="ajuda-{$key}">{$field.desc}</span>
                                             {/if}
                                         {/if}
                                     </div>
