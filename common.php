@@ -125,9 +125,9 @@ if (defined('POSTFIXADMIN_CLI')) {
     $language = check_language(); # TODO: storing the language only at login instead of calling check_language() on every page would save some processor cycles ;-)
     $_SESSION['lang'] = $language;
 }
-if (!empty($language)) {
-    require_once("$incpath/languages/" . $language . ".lang");
-}
+# mARTdesign: English underneath the chosen language (a missing text shows in English, not empty);
+# an empty or unknown language gives English alone
+$PALANG = language_texts((string) $language);
 
 if (!empty($CONF['language_hook']) && function_exists($CONF['language_hook'])) {
     $hook_func = $CONF['language_hook'];
