@@ -260,6 +260,14 @@ if ($formconf['listview'] == 'list-virtual.php') {
 }
 $smarty->assign('cancelurl', $cancelurl);
 $smarty->assign('struct', $form_fields);
+# mARTdesign (22/12/2026): the webmail permissions have their own block in the mailbox form (tabs,
+# switches and a dialog for the settings: templates/permissoes_webmail.tpl), described by
+# WebmailPolicy::FORM_GROUPS; the fields it shows are left out of the generic list
+if ($table == 'mailbox' && class_exists('WebmailPolicy')) {
+    $webmail_groups = WebmailPolicy::formGroups($form_fields);
+    $smarty->assign('webmail_groups', $webmail_groups);
+    $smarty->assign('webmail_block_keys', WebmailPolicy::formFieldKeys($webmail_groups));
+}
 $smarty->assign('fielderror', $fielderror);
 $smarty->assign('table', $table);
 $smarty->assign('smarty_template', 'editform');

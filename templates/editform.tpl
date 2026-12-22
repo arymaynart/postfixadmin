@@ -33,7 +33,7 @@
                     <input class="flat" type="hidden" name="token" value="{$smarty.session.PFA_token|escape:"url"}"/>
 
                     {foreach key=key item=field from=$struct}
-                        {if $field.display_in_form == 1}
+                        {if $field.display_in_form == 1 && !isset($webmail_block_keys.$key)}
                             {if $field.type == 'hidn'}
                                 <input type="hidden" name="value[{$key}]" value="{$value_{$key}}"/>
                             {elseif $table == 'foo' && $key == 'bar'}
@@ -133,6 +133,7 @@
                             {/if}
                         {/if}
                     {/foreach}
+                    {if isset($webmail_groups) && $webmail_groups}{include file="permissoes_webmail.tpl"}{/if}
                 </div>
                 <div class="mf-form-sheet-footer">
                     <a class="mf-btn-secondary" href="{$cancelurl}">{$PALANG.cancel}</a>

@@ -25,6 +25,18 @@ The admin area shows the keys in the mailbox form (superadmins and the domain's 
 code is in `model/WebmailPolicy.php` (catalog, validation, read, write) and
 `model/MailboxHandler.php` (form fields).
 
+**The screen** (since 22/12/2026). The mailbox form has its own "Webmail permissions" block
+(`templates/permissoes_webmail.tpl`, `public/permissoes-webmail.js`, section 11b of
+`public/css/custom-ui.css`), described by `WebmailPolicy::FORM_GROUPS`: one tab per group, one
+switch per resource and, when the resource has settings, a gear that opens them in a dialog.
+The switch shows the resource ("on" = allowed). The form field keeps its own meaning
+(`webmail_forward_external` = 1 blocks): a hidden input before the switch posts the "off" value
+and the checked switch posts the "on" value after it, and PHP keeps the last value of a name. So
+the command line, the tests and a form opened before an update all agree. "Apply" in the dialog
+only prepares the change; the mailbox "Save" writes it. Without JavaScript, or when the settings
+have a validation error, they are shown in the block itself. `public/edit.php` passes the groups
+to the template and the fields they show are left out of the generic list.
+
 ## Keys
 
 | Key | Values | Default (no row) | Safe value | What the webmail does |
@@ -52,6 +64,8 @@ action `edit_webmail_policy` ("edit webmail permissions" in the panel log; "alte
    `WebmailPolicy::fingerprint()`, `WebmailPolicy::formValuesFor()` and
    `WebmailPolicy::saveFromForm()`, the `$webmail_fields_present` test in
    `MailboxHandler::postSave()`, plus the labels in `languages/en.lang` and `pt-br.lang`.
+   To show it in the permissions block, add an item to `WebmailPolicy::FORM_GROUPS` (in an
+   existing group, or in a new group, which becomes a new tab), with its texts in both languages.
    The hidden field `webmail_policy_read` (type `hidn`) carries `ok:<fingerprint>` of what the form
    showed, or `erro` after a failed read: a new key must enter the fingerprint, or a change made by
    another admin to it could be overwritten by an old form. In interactive `postfixadmin-cli`
