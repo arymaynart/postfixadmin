@@ -492,6 +492,15 @@ $CONF['vacation_choice_of_reply'] = array (
 // If you don't want edit alias tab (user mode) set this to 'NO';
 $CONF['edit_alias'] = 'YES';
 
+// Users area (mARTdesign): the pages under /users/, where each mailbox owner logs in
+// with the mailbox address and password (password change and recovery, forwarding,
+// vacation, 2FA). Set to 'NO' to switch the whole area off: every /users/ page
+// answers 404, sessions opened there lose the user role and the admin login page no longer
+// links to it. The admin area is not affected. Only 'YES', 'TRUE' or true keep the
+// area on; any other value switches it off. Write it in config.local.php in this simple
+// form, one per line: $CONF['users_area'] = 'NO';
+$CONF['users_area'] = 'YES';
+
 // Alias control for superadmins
 $CONF['alias_control'] = 'YES';
 

@@ -24,6 +24,10 @@
  *
  * -none-
  */
+// mARTdesign: common.php answers 404 here when the users area is switched off
+// ($CONF['users_area']), instead of redirecting to a login page that no longer exists.
+require_once('../common.php');
+
 header("Location: login.php");
 exit;
 

@@ -118,6 +118,10 @@ $smarty->assign('language_selector', language_selector(), false);
 $smarty->assign('smarty_template', 'login');
 $smarty->assign('logintype', 'admin');
 $smarty->assign('forgotten_password_reset', Config::bool('forgotten_admin_password_reset'));
+$smarty->assign('users_area', Router::usersAreaEnabledValue(
+    Config::has('users_area'),
+    Config::has('users_area') ? Config::read('users_area') : null
+));
 $smarty->display('index.tpl');
 
 /* vim: set expandtab softtabstop=4 tabstop=4 shiftwidth=4: */

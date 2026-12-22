@@ -33,7 +33,7 @@
                 </div>
             {/if}
         </form>
-        {if $logintype == 'admin'}
+        {if $logintype == 'admin' && $users_area|default:false}
             <div class="pfa-login-alt">
                 <a href="users/">{$PALANG.pLogin_login_users} →</a>
             </div>

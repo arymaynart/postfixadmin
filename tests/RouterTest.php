@@ -92,4 +92,84 @@ class RouterTest extends TestCase
         $active = "<?php\n// \$CONF['base_url_path'] = '/wrong';\n\$CONF['base_url_path'] = '/pfa/';\n";
         $this->assertSame('/pfa', Router::extractBaseUrlPathFromSnippet($active));
     }
+
+    public function testUsersAreaDisabledInSnippet(): void
+    {
+        $this->assertFalse(Router::isUsersAreaDisabledInSnippet("<?php\n\$CONF['configured'] = true;\n"));
+        $this->assertTrue(Router::isUsersAreaDisabledInSnippet("<?php\n\$CONF['users_area'] = 'NO';\n"));
+        $this->assertTrue(Router::isUsersAreaDisabledInSnippet("<?php\n\$CONF[\"users_area\"]   = \"no\";\n"));
+        $this->assertTrue(Router::isUsersAreaDisabledInSnippet("<?php\n\$CONF['users_area'] = false;\n"));
+        $this->assertFalse(Router::isUsersAreaDisabledInSnippet("<?php\n\$CONF['users_area'] = 'YES';\n"));
+        $this->assertFalse(Router::isUsersAreaDisabledInSnippet("<?php\n// \$CONF['users_area'] = 'NO';\n# \$CONF['users_area'] = 'NO';\n"));
+        $this->assertFalse(Router::isUsersAreaDisabledInSnippet("<?php\n\$CONF['users_area'] = 'NO';\n\$CONF['users_area'] = 'YES';\n"));
+        $this->assertTrue(Router::isUsersAreaDisabledInSnippet("<?php\n\$CONF['users_area'] = 'YES';\n\$CONF['users_area'] = 'NO';\n"));
+        // same rule as usersAreaEnabledValue(): only YES/TRUE/true keep the area on
+        $this->assertTrue(Router::isUsersAreaDisabledInSnippet("<?php\n\$CONF['users_area'] = 'off';\n"));
+        $this->assertTrue(Router::isUsersAreaDisabledInSnippet("<?php\n\$CONF['users_area'] = 0;\n"));
+        $this->assertFalse(Router::isUsersAreaDisabledInSnippet("<?php\n\$CONF['users_area'] = ' yes ';\n"));
+        $this->assertFalse(Router::isUsersAreaDisabledInSnippet("<?php\n\$CONF['users_area'] = true; // on\r\n"));
+    }
+
+    public function testUsersAreaEnabledValue(): void
+    {
+        $this->assertTrue(Router::usersAreaEnabledValue(false, null));
+        $this->assertTrue(Router::usersAreaEnabledValue(true, 'YES'));
+        $this->assertTrue(Router::usersAreaEnabledValue(true, ' yes '));
+        $this->assertTrue(Router::usersAreaEnabledValue(true, 'True'));
+        $this->assertTrue(Router::usersAreaEnabledValue(true, true));
+        $this->assertFalse(Router::usersAreaEnabledValue(true, 'NO'));
+        $this->assertFalse(Router::usersAreaEnabledValue(true, 'off'));
+        $this->assertFalse(Router::usersAreaEnabledValue(true, false));
+        $this->assertFalse(Router::usersAreaEnabledValue(true, 0));
+        $this->assertFalse(Router::usersAreaEnabledValue(true, 1));
+        $this->assertFalse(Router::usersAreaEnabledValue(true, null));
+    }
+
+    public function testIsUsersAreaRequestWithRawUris(): void
+    {
+        // the query string tricks the shared scripts into the users context
+        $this->assertTrue(Router::isUsersAreaRequest('/password-change?x=/users/'));
+        $this->assertTrue(Router::isUsersAreaRequest('/password-recover?/users/'));
+        $this->assertTrue(Router::isUsersAreaRequest('/totp?x=/users/'));
+        // parse_url() would read "users" as a host here
+        $this->assertTrue(Router::isUsersAreaRequest('//users/password-change'));
+        $this->assertTrue(Router::isUsersAreaRequest('//users//login'));
+        $this->assertTrue(Router::isUsersAreaRequest('/users'));
+        $this->assertTrue(Router::isUsersAreaRequest('/users?x=1'));
+        $this->assertTrue(Router::isUsersAreaRequest('/users/login'));
+        $this->assertTrue(Router::isUsersAreaRequest('/users%2Flogin'));
+        $this->assertTrue(Router::isUsersAreaRequest('/%75sers/login.php'));
+        // direct requests: the script lives in public/users/
+        $this->assertTrue(Router::isUsersAreaRequest('/x', '/srv/postfixadmin/public/users/login.php'));
+        $this->assertTrue(Router::isUsersAreaRequest('/pfa/users', '', '/pfa'));
+        $this->assertTrue(Router::isUsersAreaRequest('/users/login.php', '', '/pfa'));
+
+        $this->assertFalse(Router::isUsersAreaRequest('/login'));
+        $this->assertFalse(Router::isUsersAreaRequest('/password-change'));
+        $this->assertFalse(Router::isUsersAreaRequest('/password-change?username=a@b.c&code=1'));
+        $this->assertFalse(Router::isUsersAreaRequest('/list/virtual?domain=users.com.br'));
+        $this->assertFalse(Router::isUsersAreaRequest('/usersx/login'));
+        $this->assertFalse(Router::isUsersAreaRequest('/password-change', '/srv/postfixadmin/public/password-change.php'));
+        $this->assertFalse(Router::isUsersAreaRequest('/login', '/srv/postfixadmin/public/router.php'));
+        $this->assertFalse(Router::isUsersAreaRequest('', ''));
+    }
+
+    public function testIsUserContextPath(): void
+    {
+        $this->assertTrue(Router::isUserContextPath('/users'));
+        $this->assertTrue(Router::isUserContextPath('/users/'));
+        $this->assertTrue(Router::isUserContextPath('/users/login'));
+        $this->assertTrue(Router::isUserContextPath('/users/login.php'));
+        $this->assertTrue(Router::isUserContextPath('//users//edit-alias'));
+        $this->assertTrue(Router::isUserContextPath('/postfixadmin/users/login', '/postfixadmin'));
+
+        $this->assertFalse(Router::isUserContextPath('/'));
+        $this->assertFalse(Router::isUserContextPath('/login'));
+        $this->assertFalse(Router::isUserContextPath('/password-change'));
+        $this->assertFalse(Router::isUserContextPath('/totp'));
+        $this->assertFalse(Router::isUserContextPath('/usersx/login'));
+        $this->assertFalse(Router::isUserContextPath('/edit/mailbox'));
+        $this->assertFalse(Router::isUserContextPath('/postfixadmin/login', '/postfixadmin'));
+        $this->assertFalse(Router::isUserContextPath('/users/login', '/postfixadmin'));
+    }
 }
