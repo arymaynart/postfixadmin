@@ -2,7 +2,7 @@
 
 class MailboxBrandingTemplateTest extends \PHPUnit\Framework\TestCase
 {
-    public function testMailboxMenuUsesConfiguredLogoAndDedicatedTotpExceptionPage(): void
+    public function testMailboxMenuUsesBrandLogoAndDedicatedTotpExceptionPage(): void
     {
         global $CONF;
 
@@ -14,9 +14,10 @@ class MailboxBrandingTemplateTest extends \PHPUnit\Framework\TestCase
         $_SERVER['HTTP_HOST'] = 'localhost';
         $_SESSION = ['sessid' => ['username' => 'user@example.com']];
         try {
-            foreach (['en', 'es'] as $language) {
-                $PALANG = [];
-                require __DIR__ . '/../languages/' . $language . '.lang';
+            // mARTdesign: the texts are loaded as the panel loads them, English underneath the language
+            // (the fork keeps its own texts, such as pLogin_title, in en and pt-br only)
+            foreach (['en', 'es', 'pt-br'] as $language) {
+                $PALANG = language_texts($language);
                 $_SESSION['lang'] = $language;
                 foreach (['YES', 'NO'] as $totp) {
                     $smarty = new \Smarty();
@@ -40,8 +41,13 @@ class MailboxBrandingTemplateTest extends \PHPUnit\Framework\TestCase
                     @$document->loadHTML($html);
                     $xpath = new DOMXPath($document);
                     self::assertSame(1, $xpath->query('//nav')->length);
-                    self::assertSame(1, $xpath->query('//*[@id="login_header_logo"]')->length);
-                    self::assertSame('../images/corporate-logo.png', $xpath->query('//*[@id="login_header_logo"]')->item(0)->getAttribute('src'));
+                    // mARTdesign: the menu shows the brand logo (positive and negative versions, for the
+                    // Creme and Carbono themes), not $CONF['theme_logo'], which upstream uses here
+                    $brand = '//a[@class="navbar-brand"]/img';
+                    self::assertSame(2, $xpath->query($brand)->length);
+                    self::assertSame('../images/brand/martdesign-positivo-horizontal.svg', $xpath->query($brand . '[@class="mf-logo-pos"]')->item(0)->getAttribute('src'));
+                    self::assertSame('../images/brand/martdesign-negativo-horizontal.svg', $xpath->query($brand . '[@class="mf-logo-neg"]')->item(0)->getAttribute('src'));
+                    self::assertSame(0, $xpath->query('//img[@src="../images/corporate-logo.png"]')->length);
                     self::assertSame(1, $xpath->query('//*[@id="navbar"]')->length);
                     self::assertSame(1, $xpath->query('//button[@data-target="#navbar"]')->length);
                     self::assertSame($totp === 'YES' ? 2 : 0, $xpath->query('//a[@href="totp-exceptions.php"]')->length);

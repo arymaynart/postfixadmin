@@ -341,6 +341,7 @@ class MailboxHandlerTest extends \PHPUnit\Framework\TestCase
     "password2": "topsecret12",
     "name": "test person",
     "quota": 1024000,
+    "max_msg_mailsize": 0,
     "active": 1,
     "smtp_active": 1,
     "welcome_mail": 0,
@@ -349,10 +350,17 @@ class MailboxHandlerTest extends \PHPUnit\Framework\TestCase
     "token": "",
     "created": "",
     "modified": "",
+    "must_change_password": 1,
+    "webmail_forward_external": 0,
+    "webmail_forward_allowed_domains": [],
+    "webmail_policy_read": "ok",
     "_can_edit": "",
     "_can_delete": ""
 }
 EOF;
+        // mARTdesign fields: max_msg_mailsize (per-mailbox message size), must_change_password (a mailbox
+        // created by an admin must get a password of its own) and the webmail permissions with their
+        // read marker (see model/WebmailPolicy.php)
 
         $this->assertNotEmpty($args[1]['token_validity']);
         $this->assertNotEmpty($args[1]['password_expiry']);

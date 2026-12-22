@@ -183,6 +183,27 @@ function _flash_string($type, $string)
 }
 
 /**
+ * mARTdesign: the interface texts ($PALANG) of a language, with English underneath: en.lang is
+ * loaded first and the chosen language over it, so a text missing in that language (the fork keeps
+ * its own texts in en and pt-br only; a new language may be partly translated) shows in English
+ * instead of empty. tests/LanguageFallbackTest.php keeps en and pt-br with the same keys.
+ *
+ * @param string $language a code of $supported_languages (languages/language.php), e.g. 'pt-br'
+ * @return array<string, mixed> the texts, as $PALANG
+ */
+function language_texts(string $language): array
+{
+    global $CONF; # some texts use it, e.g. $CONF['admin_name'] in pPassword_recovery_email_body
+    $dir = dirname(__FILE__) . '/languages';
+    $PALANG = [];
+    require $dir . '/en.lang';
+    if ($language !== 'en' && preg_match('/^[a-z]{2}(-[a-z]{2})?$/', $language) && is_file("$dir/$language.lang")) {
+        require "$dir/$language.lang";
+    }
+    return $PALANG;
+}
+
+/**
  * @param bool $use_post - set to 0 if $_POST should NOT be read
  * @return string e.g en
  * Try to figure out what language the user wants based on browser / cookie
