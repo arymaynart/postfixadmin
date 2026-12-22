@@ -71,8 +71,10 @@ class WebmailPolicy
      * here, in an existing group or in a new one (a new tab).
      */
     public const FORM_GROUPS = [
-        'forward' => [
-            'label' => 'pWebmail_group_forward',
+        // groups follow the areas of the webmail (Envio, Downloads, Filtros, Identidades, Contatos,
+        // Conta: layout approved by Ary on 22/12/2026); a group shows only with an item in it
+        'send' => [
+            'label' => 'pWebmail_group_send',
             'items' => [
                 [
                     'switch' => 'webmail_forward_external',
@@ -80,19 +82,13 @@ class WebmailPolicy
                     'off' => '1',
                     'label' => 'pWebmail_forward_external_switch',
                     'desc' => 'pWebmail_forward_external_switch_desc',
-                    // shown in the item itself, never only in the dialog: what the switch does not undo
+                    // what turning it off does not reach, in the settings dialog
                     'existing' => 'pWebmail_forward_existing',
                     'settings' => 'webmail_forward_allowed_domains',
                     'settings_button' => 'pWebmail_forward_settings_button',
                     'settings_title' => 'pWebmail_forward_allowed_domains_title',
                     'settings_desc' => 'pWebmail_forward_allowed_domains_dialog_desc',
                     'settings_hint' => 'pWebmail_forward_allowed_domains_hint',
-                    'limits_title' => 'pWebmail_forward_limits_title',
-                    'limits' => 'pWebmail_forward_limits',
-                    'summary_on' => 'pWebmail_forward_summary_on',
-                    'summary_list' => 'pWebmail_forward_summary_list',
-                    'summary_empty' => 'pWebmail_forward_summary_empty',
-                    'summary_more' => 'pWebmail_forward_summary_more',
                 ],
             ],
         ],
@@ -103,8 +99,7 @@ class WebmailPolicy
 
     /** entries a FORM_GROUPS item may leave out */
     private const FORM_ITEM_OPTIONAL = [
-        'desc', 'existing', 'limits_title', 'limits', 'settings', 'settings_button', 'settings_title',
-        'settings_desc', 'settings_hint', 'summary_on', 'summary_list', 'summary_empty', 'summary_more',
+        'desc', 'existing', 'settings', 'settings_button', 'settings_title', 'settings_desc', 'settings_hint',
     ];
 
     /**

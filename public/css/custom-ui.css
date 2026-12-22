@@ -1649,9 +1649,13 @@ input[type="radio"] {
 }
 
 /* ----------------------------------------------------------------------------
- * 11b. Permissões do webmail (22/12/2026): bloco próprio no formulário da caixa,
- *      com abas por grupo, um interruptor por recurso e a engrenagem que abre os
- *      ajustes numa janela (templates/permissoes_webmail.tpl, public/permissoes-webmail.js)
+ * 11b. Permissões do webmail (22/12/2026; layout aprovado pelo Ary no artefato
+ *      "Permissões do webmail: layout do bloco"): bloco próprio no formulário da
+ *      caixa. Abas por grupo no padrão do design system (texto e sublinhado de
+ *      3 px no laranja da marca, sem caixa nem fundo), menu de três pontinhos para
+ *      as abas que não cabem (nada rola), um interruptor por recurso com nome e
+ *      descrição curta, e a engrenagem que abre os ajustes numa janela
+ *      (templates/permissoes_webmail.tpl, public/permissoes-webmail.js)
  * ---------------------------------------------------------------------------- */
 .mf-perm {
   margin-top: 28px;
@@ -1664,80 +1668,153 @@ input[type="radio"] {
 }
 
 .mf-perm-title {
-  margin: 0 0 14px;
+  margin: 0 0 8px;
   color: var(--mf-text);
-  font-family: var(--mf-font-sans);
-  font-size: 16px;
+  font-family: var(--mf-font-display);
+  font-size: 18px;
   font-weight: 700;
+}
+
+/* faixa das abas: a linha de base é uma sombra interna, sem margem negativa e sem rolagem */
+.mf-perm-strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: inset 0 -1px 0 var(--mf-border-subtle);
 }
 
 .mf-perm-tabs {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  max-width: 100%;
-  margin-bottom: 14px;
+  display: flex;
+  flex-wrap: wrap; /* sem script, as abas quebram a linha em vez de rolar */
+  gap: 0 28px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mf-perm-strip--medida .mf-perm-tabs {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  /* folga de 4 px para o anel de foco (2 px, afastado 2 px) não sair cortado */
+  margin: -4px;
   padding: 4px;
-  border: 1px solid var(--mf-border-subtle);
-  border-radius: 10px;
-  background-color: var(--mf-surface-subtle);
 }
 
 .mf-perm-tab {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 6px 14px;
+  position: relative;
+  flex: none;
+  height: 44px;
+  padding: 0;
   border: 0;
-  border-radius: 8px;
-  background-color: transparent;
+  background: none;
   color: var(--mf-text-body);
   font-family: var(--mf-font-sans);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  transition: color 150ms ease;
 }
 
 .mf-perm-tab:hover {
-  background-color: var(--mf-ghost-hover);
   color: var(--mf-text);
 }
 
-/* aba ativa como as do painel (seção 17, .mf-tab-active): texto escuro e a barra no laranja da marca */
 .mf-perm-tab[aria-selected="true"] {
+  color: var(--mf-text);
+  font-weight: 600;
+  box-shadow: inset 0 -3px 0 var(--mf-accent);
+}
+
+.mf-perm-more {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--mf-border);
+  border-radius: 8px;
   background-color: var(--mf-surface);
   color: var(--mf-text);
-  font-weight: 700;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 -2px 0 var(--mf-accent);
+  cursor: pointer;
 }
 
-[data-theme="carbono"] .mf-perm-tab[aria-selected="true"] {
-  background-color: #252525;
+.mf-perm-more:hover,
+.mf-perm-more[aria-expanded="true"] {
+  background-color: var(--mf-ghost-hover);
 }
 
-.mf-perm-item {
-  padding: 16px 18px;
-  border: 1px solid var(--mf-border-subtle);
-  border-radius: 12px;
-  background-color: var(--mf-surface-subtle);
+.mf-perm-more svg {
+  width: 18px;
+  height: 18px;
+}
+
+.mf-perm-menu {
+  position: absolute;
+  top: 42px;
+  right: 0;
+  z-index: 20;
+  min-width: 200px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--mf-border);
+  border-radius: 12px; /* como o menu do topo do painel */
+  background-color: var(--mf-surface);
+  box-shadow: var(--mf-shadow-dropdown);
+}
+
+/* sem espaço embaixo (a folha do formulário corta o que passa dela), o menu abre para cima */
+.mf-perm-menu--acima {
+  top: auto;
+  bottom: 42px;
+}
+
+.mf-perm-menu-item {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--mf-text);
+  font-family: var(--mf-font-sans);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mf-perm-menu-item:hover,
+.mf-perm-menu-item:focus-visible {
+  background-color: var(--mf-ghost-hover);
+}
+
+/* um recurso: interruptor, nome, engrenagem (se houver ajustes) e a descrição curta */
+.mf-perm-panel {
+  padding: 20px 0 4px;
 }
 
 .mf-perm-item + .mf-perm-item {
-  margin-top: 10px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--mf-border-subtle);
 }
 
 .mf-perm-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .mf-perm-label {
+  min-width: 0;
   margin: 0;
   color: var(--mf-text);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1748,8 +1825,8 @@ input[type="radio"] {
   appearance: none;
   position: relative;
   flex: none;
-  width: 40px;
-  height: 22px;
+  width: 44px;
+  height: 24px;
   margin: 0 !important;
   border-radius: 999px;
   background-color: var(--mf-text-muted);
@@ -1762,8 +1839,8 @@ input[type="radio"] {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background-color: #ffffff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
@@ -1775,7 +1852,7 @@ input[type="radio"] {
 }
 
 .mf-switch:checked::before {
-  transform: translateX(18px);
+  transform: translateX(20px);
 }
 
 .mf-switch:focus-visible {
@@ -1790,6 +1867,7 @@ input[type="radio"] {
 
 .mf-perm-gear,
 .mf-perm-close {
+  position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -1817,59 +1895,19 @@ input[type="radio"] {
   height: 18px;
 }
 
-/* estado ao lado do interruptor, que segue a caixa de marcar sem depender de script */
-.mf-perm-state {
-  flex: none;
-  margin-left: auto;
-  padding: 3px 10px;
-  border: 1px solid var(--mf-border);
-  border-radius: 999px;
-  background-color: var(--mf-surface);
+.mf-perm-desc {
+  max-width: 62ch;
+  margin: 6px 0 0 56px;
   color: var(--mf-text-body);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 18px;
-}
-
-.mf-switch:not(:checked) ~ .mf-perm-state {
-  border-color: var(--mf-amber-border);
-  background-color: var(--mf-amber-soft);
-  color: var(--mf-amber-text);
-}
-
-.mf-switch:checked ~ .mf-perm-state .mf-perm-state-off,
-.mf-switch:not(:checked) ~ .mf-perm-state .mf-perm-state-on {
-  display: none;
-}
-
-.mf-perm-desc,
-.mf-perm-resumo {
-  max-width: 64ch; /* 64ch na Geomanist dá cerca de 76 a 78 caracteres por linha */
-  margin: 6px 0 0 50px;
-  color: var(--mf-text-body);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
-}
-
-.mf-perm-resumo {
-  margin-top: 2px;
-  color: var(--mf-text);
-  font-weight: 500;
-}
-
-/* o que o interruptor não desfaz: fixo no item, nunca só dentro da janela */
-.mf-perm-existe {
-  max-width: 64ch; /* 64ch na Geomanist dá cerca de 76 a 78 caracteres por linha */
-  margin: 8px 0 0 50px;
-  color: var(--mf-text-body);
-  font-size: 12.5px;
-  line-height: 1.5;
+  text-wrap: balance; /* linhas equilibradas: nada de palavra sozinha na última linha */
 }
 
 /* ajustes: no próprio bloco (sem script ou com erro) ou dentro da janela */
 .mf-perm .mf-perm-settings {
   max-width: 640px;
-  margin: 14px 0 0 50px;
+  margin: 14px 0 0 56px;
   padding: 16px;
   border: 1px solid var(--mf-border-subtle);
   border-radius: 12px;
@@ -1879,7 +1917,7 @@ input[type="radio"] {
 .mf-form-sheet .mf-perm .form-group {
   margin-right: 0;
   margin-bottom: 0;
-  margin-left: 50px;
+  margin-left: 56px;
 }
 
 .mf-perm-settings-head {
@@ -1892,8 +1930,8 @@ input[type="radio"] {
 .mf-perm-settings-title {
   margin: 0;
   color: var(--mf-text);
-  font-family: var(--mf-font-sans);
-  font-size: 15px;
+  font-family: var(--mf-font-display);
+  font-size: 17px;
   font-weight: 700;
 }
 
@@ -1903,28 +1941,18 @@ input[type="radio"] {
 }
 
 .mf-perm-settings-desc {
-  margin: 6px 0 12px;
+  margin: 8px 0 14px;
   color: var(--mf-text-body);
   font-size: 13px;
   line-height: 1.5;
 }
 
-.mf-perm-limits {
-  margin: 6px 0 0 50px;
+.mf-perm-settings-aviso {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--mf-border-subtle);
   color: var(--mf-text-body);
-  font-size: 12.5px;
-}
-
-.mf-perm-limits summary {
-  display: list-item; /* o tema põe display: block, que esconde a seta de abrir */
-  color: var(--mf-text);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.mf-perm-limits p {
-  max-width: 64ch; /* 64ch na Geomanist dá cerca de 76 a 78 caracteres por linha */
-  margin: 6px 0 0;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -1949,6 +1977,11 @@ input[type="radio"] {
   margin-left: auto;
 }
 
+.mf-perm-settings-buttons .mf-btn-primary,
+.mf-perm-settings-buttons .mf-btn-secondary {
+  min-height: 44px;
+}
+
 .mf-perm-dialog {
   width: min(480px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
@@ -1962,7 +1995,7 @@ input[type="radio"] {
 }
 
 .mf-perm-dialog::backdrop {
-  background-color: rgba(26, 26, 26, 0.5);
+  background-color: rgba(26, 26, 26, 0.55);
 }
 
 [data-theme="carbono"] .mf-perm-dialog::backdrop {
@@ -1972,42 +2005,25 @@ input[type="radio"] {
 .mf-form-sheet .mf-perm .mf-perm-settings--janela {
   max-width: none;
   margin: 0;
-  padding: 22px 24px;
+  padding: 24px;
   border: 0;
   border-radius: 0;
   background-color: transparent;
 }
 
 @media (max-width: 767px) {
-  .mf-perm-item { padding: 14px; }
-  .mf-perm-desc,
-  .mf-perm-resumo,
-  .mf-perm-existe,
-  .mf-perm-limits { margin-left: 0; }
+  .mf-perm-desc { margin-left: 0; }
   .mf-form-sheet .mf-perm .form-group { margin-left: 0; }
   .mf-form-sheet .mf-perm .mf-perm-settings--janela { padding: 18px; }
   /* toque de 44 px, como os botões, as abas e os filtros do painel no celular */
-  .mf-perm-tab { min-height: 44px; }
   .mf-perm-label { display: flex; align-items: center; min-height: 44px; }
-  .mf-perm-gear,
-  .mf-perm-close { position: relative; }
   .mf-perm-gear::after,
   .mf-perm-close::after { content: ""; position: absolute; inset: -6px; }
-  .mf-perm-settings-buttons .mf-btn-primary,
-  .mf-perm-settings-buttons .mf-btn-secondary { min-height: 44px; }
-}
-
-/* telas estreitas: interruptor, nome, engrenagem e etiqueta não cabem numa linha; o estado
-   continua no próprio interruptor e na linha de resumo */
-@media (max-width: 480px) {
-  .mf-perm-state { display: none; }
-  .mf-perm-label { min-width: 0; }
-}
-
-/* 360 a 400 px: o nome do recurso cabe numa linha */
-@media (max-width: 400px) {
-  .mf-perm-item { padding: 12px; }
-  .mf-perm-row { gap: 8px; }
+  .mf-perm-more::after { content: ""; position: absolute; inset: -4px; }
+  .mf-perm-menu-item { min-height: 44px; }
+  .mf-switch::after { content: ""; position: absolute; inset: -10px -4px; }
+  /* 14 px = metade do vão entre abas: as áreas de toque encostam sem se sobrepor */
+  .mf-perm-tab::after { content: ""; position: absolute; inset: 0 -14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2021,6 +2037,8 @@ input[type="radio"] {
   .mf-switch::before { background-color: CanvasText; }
   .mf-switch:checked { background-color: Highlight; }
   .mf-switch:checked::before { background-color: HighlightText; }
+  .mf-perm-tab[aria-selected="true"] { border-bottom: 3px solid Highlight; }
+  .mf-perm-strip { border-bottom: 1px solid CanvasText; }
 }
 
 /* ----------------------------------------------------------------------------

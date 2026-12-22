@@ -25,17 +25,23 @@ The admin area shows the keys in the mailbox form (superadmins and the domain's 
 code is in `model/WebmailPolicy.php` (catalog, validation, read, write) and
 `model/MailboxHandler.php` (form fields).
 
-**The screen** (since 22/12/2026). The mailbox form has its own "Webmail permissions" block
-(`templates/permissoes_webmail.tpl`, `public/permissoes-webmail.js`, section 11b of
-`public/css/custom-ui.css`), described by `WebmailPolicy::FORM_GROUPS`: one tab per group, one
-switch per resource and, when the resource has settings, a gear that opens them in a dialog.
-The switch shows the resource ("on" = allowed). The form field keeps its own meaning
-(`webmail_forward_external` = 1 blocks): a hidden input before the switch posts the "off" value
-and the checked switch posts the "on" value after it, and PHP keeps the last value of a name. So
-the command line, the tests and a form opened before an update all agree. "Apply" in the dialog
-only prepares the change; the mailbox "Save" writes it. Without JavaScript, or when the settings
-have a validation error, they are shown in the block itself. `public/edit.php` passes the groups
-to the template and the fields they show are left out of the generic list.
+**The screen** (since 22/12/2026; layout approved by Ary). The mailbox form has its own "Webmail
+permissions" block (`templates/permissoes_webmail.tpl`, `public/permissoes-webmail.js`, section 11b
+of `public/css/custom-ui.css`), described by `WebmailPolicy::FORM_GROUPS`. Groups are the tabs and
+follow the areas of the webmail: Sending (the only one with a resource today), then Downloads,
+Filters, Identities, Contacts and Account as resources arrive; a group shows only with an item in
+it. Tabs follow the brand design system (text with a 3 px underline in the brand orange) and never
+scroll: those that do not fit go to a square "more" button (three vertical dots) that opens a menu,
+and the open tab always stays in the strip. Each resource is a switch ("on" = allowed) with its name
+and a short description and, when it has settings, a gear that opens them in a dialog (what
+turning it off does not reach is said there). The form field keeps its own meaning
+(`webmail_forward_external` = 1 blocks): a hidden input before the switch posts the "off" value and
+the checked switch posts the "on" value after it, and PHP keeps the last value of a name. So the
+command line, the tests and a form opened before an update all agree. "Apply" in the dialog only
+prepares the change; the mailbox "Save" writes it. Without JavaScript the tabs wrap instead of
+scrolling, every panel shows and the settings stay in the block, as they do after a validation
+error. `public/edit.php` passes the groups to the template (and the script's file date, against the
+30-day static cache) and the fields they show are left out of the generic list.
 
 ## Keys
 
