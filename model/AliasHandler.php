@@ -2,6 +2,8 @@
 
 # $Id$
 
+require_once __DIR__ . '/MailboxRedirect.php';
+
 /**
  * Handlers User level alias actions - e.g. add alias, get aliases, update etc.
  */
@@ -301,6 +303,26 @@ class AliasHandler extends PFAHandler
 
                 if (!isset($values['on_vacation'])) { # no new value given?
                     $values['on_vacation'] = $oldvalues['on_vacation'];
+                }
+
+                # mARTdesign (22/12/2026): a redirect without a copy may not be born while the webmail
+                # redirects or forwards this mailbox (the webmail rule would stop in silence; the lock and
+                # its other side are described in model/MailboxRedirect.php)
+                if ($oldvalues['is_mailbox']) {
+                    $keepsCopy = isset($values['goto_mailbox']) ? (bool) $values['goto_mailbox'] : (bool) $oldvalues['goto_mailbox'];
+                    $notEmpty = function ($goto) {
+                        return trim((string) $goto) !== '';
+                    };
+                    $newOthers = array_filter((array) $values['goto'], $notEmpty);
+                    $oldOthers = array_filter((array) $oldvalues['goto'], $notEmpty);
+                    $reason = MailboxRedirect::lockReason(
+                        $this->id,
+                        !$oldvalues['goto_mailbox'] && count($oldOthers) > 0,
+                        !$keepsCopy && count($newOthers) > 0
+                    );
+                    if ($reason !== '') {
+                        $this->errormsg['goto_mailbox'] = $reason;
+                    }
                 }
 
                 if ($values['on_vacation']) {

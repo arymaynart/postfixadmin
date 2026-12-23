@@ -28,6 +28,7 @@
  * search
  */
 require_once('common.php');
+require_once(dirname(__DIR__) . '/model/MailboxRedirect.php');
 
 
 authentication_require_role('admin');
@@ -114,6 +115,26 @@ $_SESSION['list-virtual:domain'] = $fDomain;
 $_SESSION['prefill:alias:domain'] = $fDomain;
 $_SESSION['prefill:mailbox:domain'] = $fDomain;
 $_SESSION['prefill:aliasdomain:target_domain'] = $fDomain;
+
+# mARTdesign (22/12/2026): the "Redirecionamento" selector of the e-mail list (model/MailboxRedirect.php).
+# A passing choice, so it lives in the session and arrives by POST, like the search (Ary, 22/12/2026)
+$fRedir = safesession('list-virtual:redir');
+if (isset($_POST['fRedir'])) {
+    $fRedir = is_string($_POST['fRedir']) ? $_POST['fRedir'] : '';
+    if ($fRedir !== safesession('list-virtual:redir')) {
+        $fDisplay = 0; # a new choice starts on the first page
+    }
+}
+if (!is_string($fRedir) || !in_array($fRedir, MailboxRedirect::FILTROS, true)) {
+    $fRedir = 'todos';
+}
+$_SESSION['list-virtual:redir'] = $fRedir;
+# the webmail rows, read before the list: when they cannot be read, "pelo webmail" and "sem" cannot be
+# chosen right, so the list shows every e-mail (the choice stays in the session for the next page)
+$redir_webmail = MailboxRedirect::readDomain($fDomain);
+if (!$redir_webmail['ok'] && ($fRedir === 'webmail' || $fRedir === 'sem')) {
+    $fRedir = 'todos';
+}
 
 $_SESSION['list-virtual:limit'] = $fDisplay;
 
@@ -260,7 +281,14 @@ $mailbox_pagebrowser_query = "$sql_from\n$sql_join\n$sql_where\n$sql_order";
 
 $query = "$sql_select\n$mailbox_pagebrowser_query\n$sql_limit";
 
-$result = db_query_all($query, $sql_params);
+# mARTdesign (22/12/2026): with the "Redirecionamento" selector on, the choice depends on the webmail rows,
+# which are not in this query: read the whole list (one domain), choose in PHP and cut the page below
+$redir_filtering = $display_mailbox_aliases && $fRedir !== 'todos';
+if ($redir_filtering) {
+    $result = db_query_all("$sql_select\n$mailbox_pagebrowser_query", $sql_params);
+} else {
+    $result = db_query_all($query, $sql_params);
+}
 
 $tMailbox = array();
 
@@ -302,6 +330,16 @@ foreach ($result as $row) {
                 $row['goto_other'][] = $goto_single;
             }
         }
+
+        # mARTdesign (22/12/2026): the panel's and the webmail's redirects, each with its origin
+        $row['redirs'] = MailboxRedirect::badges(
+            $row['goto_other'],
+            (bool) $row['goto_mailbox'],
+            $redir_webmail['rows'][strtolower((string) $row['username'])] ?? []
+        );
+        if ($redir_filtering && !MailboxRedirect::matches($fRedir, $row['redirs'])) {
+            continue;
+        }
     }
     if (db_pgsql()) {
         $row['modified'] = date('Y-m-d H:i', strtotime($row['modified']));
@@ -320,6 +358,11 @@ foreach ($result as $row) {
         $row['modified'] = date('d/m/Y', $modified_ts);
     }
     $tMailbox[] = $row;
+}
+
+if ($redir_filtering) {
+    $redir_all = $tMailbox;
+    $tMailbox = array_slice($redir_all, $fDisplay, (int) $page_size);
 }
 
 
@@ -514,7 +557,19 @@ class cNav_bar
 $nav_bar_alias = new cNav_bar($PALANG['pOverview_alias_title'], $fDisplay, $CONF['page_size'], $pagebrowser_alias, $search);
 $nav_bar_alias->append_to_url = '&amp;domain=' . $fDomain . '&amp;tab=alias';
 
-$pagebrowser_mailbox = create_page_browser("$table_mailbox.username", $mailbox_pagebrowser_query, $sql_params);
+if ($redir_filtering) {
+    # same labels as create_page_browser(), over the chosen e-mails only
+    $pagebrowser_mailbox = array();
+    if (count($redir_all) > (int) $page_size) {
+        foreach (array_chunk($redir_all, (int) $page_size) as $redir_chunk) {
+            $redir_first = substr($redir_chunk[0]['username'], 0, 2);
+            $redir_last = substr($redir_chunk[count($redir_chunk) - 1]['username'], 0, 2);
+            $pagebrowser_mailbox[] = count($redir_chunk) > 1 ? "$redir_first-$redir_last" : $redir_first;
+        }
+    }
+} else {
+    $pagebrowser_mailbox = create_page_browser("$table_mailbox.username", $mailbox_pagebrowser_query, $sql_params);
+}
 $nav_bar_mailbox = new cNav_bar($PALANG['pOverview_mailbox_title'], $fDisplay, $CONF['page_size'], $pagebrowser_mailbox, $search);
 $nav_bar_mailbox->append_to_url = '&amp;domain=' . $fDomain . '&amp;tab=mailbox';
 
@@ -570,6 +625,15 @@ $smarty->assign('boolconf_used_quotas', Config::bool('used_quotas'));
 $smarty->assign('divide_quota', $divide_quota);
 $smarty->assign('tCanAddMailbox', $tCanAddMailbox);
 $smarty->assign('display_mailbox_aliases', $display_mailbox_aliases);
+$smarty->assign('redir_filtro', $fRedir);
+$redir_opcoes = array();
+foreach (MailboxRedirect::FILTROS as $redir_opcao) {
+    $redir_opcoes[$redir_opcao] = Config::lang('pRedir_opcao_' . $redir_opcao);
+}
+$smarty->assign('redir_opcoes', $redir_opcoes);
+$smarty->assign('redir_webmail_ok', $redir_webmail['ok']);
+# the selector sends its form on change: after the reload, the focus goes back to it (keyboard users)
+$smarty->assign('redir_foco', isset($_POST['fRedir']));
 // mARTdesign: the tabs are filters, one table at a time; "E-mails" (mailbox) by default.
 // The old "all" tab is gone; create / edit / delete come back with ?tab= of the table.
 $valid_tabs = array('mailbox', 'alias');

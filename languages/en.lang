@@ -619,7 +619,7 @@ $PALANG['pLogin_eyebrow_generic'] = 'E-mail Panel';
 
 # mARTdesign: webmail permissions (model/WebmailPolicy.php, DOCUMENTS/WEBMAIL_POLICY.md)
 $PALANG['pWebmail_forward_external'] = 'Webmail: block redirecting outside the domain';
-$PALANG['pWebmail_forward_external_desc'] = 'When checked, the webmail refuses, for this mailbox, what sends whole messages outside the domain and the exceptions below: new or changed filters that redirect or copy, the Bcc of the identities, Reply-To, Followup-To (when writing) and "Resend". It does not reach a filter saved before (disable or delete it in the webmail), rules made in Outlook or on the phone, or the forwarding of this panel. Writing, replying and forwarding stay free.';
+$PALANG['pWebmail_forward_external_desc'] = 'When checked, the webmail refuses, for this mailbox, what sends whole messages outside the domain and the exceptions below: new or changed rules that redirect or copy (in Automations, Forwarding or Out of Office), the Bcc of the identities, Reply-To, Followup-To (when writing) and "Resend". It does not reach a rule saved before (turn it off or delete it in the webmail), rules made in Outlook or on the phone, or the forwarding of this panel. Writing, replying and forwarding stay free.';
 $PALANG['pWebmail_forward_allowed_domains'] = 'Webmail: exceptions to the block';
 $PALANG['pWebmail_forward_allowed_domains_desc'] = 'Domains that stay allowed when the block above is checked, one per line (such as company.com; the exact domain, without its subdomains). The mailbox domain itself is already allowed. Without the block, this list has no effect.';
 $PALANG['pWebmail_forward_allowed_domains_invalid'] = 'Not domains: %s. Write only the domain, such as company.com, one per line.';
@@ -635,13 +635,46 @@ $PALANG['pWebmail_apply'] = 'Apply';
 $PALANG['pWebmail_apply_note'] = 'Takes effect when you save the mailbox.';
 $PALANG['pWebmail_close'] = 'Close';
 $PALANG['pWebmail_forward_external_switch'] = 'External redirection';
-$PALANG['pWebmail_forward_external_switch_desc'] = 'New filters, identity Bcc, Reply-To and “Resend” to addresses outside the domain.';
-$PALANG['pWebmail_forward_existing'] = 'Turning it off does not affect filters already saved, rules set in Outlook or on a phone, or this panel\'s forwarding.';
+$PALANG['pWebmail_forward_external_switch_desc'] = 'New rules (Automations, Forwarding and Out of Office), identity Bcc, Reply-To and “Resend” to addresses outside the domain.';
+$PALANG['pWebmail_forward_existing'] = 'Turning it off does not affect rules already saved in the webmail, rules set in Outlook or on a phone, or this panel\'s forwarding.';
 $PALANG['pWebmail_forward_settings_button'] = 'Edit allowed domains';
 $PALANG['pWebmail_forward_allowed_domains_title'] = 'Allowed domains';
 $PALANG['pWebmail_forward_allowed_domains_dialog_desc'] = 'With external redirection off, these domains stay allowed. The mailbox\'s own domain is always allowed.';
 $PALANG['pWebmail_forward_allowed_domains_hint'] = 'One per line (up to 50), such as company.com. Only the exact domain counts.';
 $PALANG['pViewlog_action_edit_webmail_policy'] = 'edit webmail permissions';
+
+# mARTdesign (22/12/2026): column "Redirecionamentos" of the e-mail list and the lock between the
+# panel and the webmail (model/MailboxRedirect.php)
+$PALANG['pRedir_coluna'] = 'Redirects';
+$PALANG['pRedir_nenhum'] = 'No redirect';
+$PALANG['pRedir_filtro_rotulo'] = 'Redirect';
+$PALANG['pRedir_opcao_todos'] = 'All e-mails';
+$PALANG['pRedir_opcao_painel'] = 'Redirected by the panel';
+$PALANG['pRedir_opcao_webmail'] = 'Redirected by the webmail';
+$PALANG['pRedir_opcao_sem'] = 'No redirect';
+$PALANG['pRedir_aplicar'] = 'Apply';
+$PALANG['pRedir_origem_painel'] = 'Panel';
+$PALANG['pRedir_origem_webmail'] = 'Webmail';
+$PALANG['pRedir_tipo_encaminhamento'] = 'forward';
+$PALANG['pRedir_tipo_redirecionamento'] = 'redirect';
+$PALANG['pRedir_desligado'] = 'off';
+$PALANG['pRedir_desligado_dica'] = 'off, does not redirect';
+$PALANG['pRedir_resposta'] = 'Out of office';
+$PALANG['pRedir_filtro_sem_nome'] = 'Unnamed rule';
+$PALANG['pRedir_legenda_painel'] = 'the panel does the redirect';
+$PALANG['pRedir_legenda_webmail'] = 'information only; the webmail does the redirect (Automations, Forwarding or Out of Office)';
+$PALANG['pRedir_legenda_encaminhamento'] = 'stays in the mailbox and also goes to the destination';
+$PALANG['pRedir_legenda_redirecionamento'] = 'goes only to the destination';
+$PALANG['pRedir_webmail_erro'] = 'The webmail redirects cannot be read right now: the column shows only the panel ones.';
+$PALANG['pRedir_trava_painel'] = 'This e-mail already has a redirect or forward on in the webmail (%s). Without a copy in the mailbox, the panel redirect would stop the webmail one. Turn off the webmail one first, in this account\'s webmail, or tick "Deliver to the local mailbox" to forward.';
+$PALANG['pRedir_trava_erro'] = 'The webmail redirects could not be checked. Try again in a moment.';
+$PALANG['pRedir_desc_filtro'] = 'Automations rule "%s" to %s';
+$PALANG['pRedir_desc_encaminhar'] = 'Forward screen to %s';
+$PALANG['pRedir_desc_resposta'] = 'Out of office to %s';
+$PALANG['pRedir_acao'] = 'Panel redirect';
+$PALANG['pRedir_acao_aria'] = 'Edit the panel redirect of %s';
+$PALANG['pRedir_vazio'] = 'No e-mail with this redirect option.';
+$PALANG['pRedir_ver_todos'] = 'See all e-mails';
 
 $PALANG['please_keep_this_as_last_entry'] = ''; # needed for language-check.sh
 /* vim: set expandtab ft=php softtabstop=3 tabstop=3 shiftwidth=3: */

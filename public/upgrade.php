@@ -2573,3 +2573,80 @@ function upgrade_1856_sqlite()
     db_query_parsed("CREATE UNIQUE INDEX {IF_NOT_EXISTS} webmail_policy_scope_target_name ON $table (scope,target,name)");
     db_query_parsed("CREATE INDEX {IF_NOT_EXISTS} webmail_policy_domain ON $table (domain)");
 }
+
+/**
+ * mARTdesign: the webmail's redirects and forwards per mailbox (model/MailboxRedirect.php), one row
+ * per destination of each active Sieve rule (filter, "Encaminhar" screen, out-of-office). Written
+ * by the Roundcube fork (plugin redirecionamentos_painel) every time the mailbox's filters change;
+ * read by the e-mail list (column "Redirecionamentos") and by the forwarding lock in AliasHandler.
+ * @return void
+ */
+function upgrade_1857_mysql()
+{
+    $table = table_by_key('mailbox_redirect');
+    db_query_parsed("
+        CREATE TABLE {IF_NOT_EXISTS} $table (
+            `id` {AUTOINCREMENT} {PRIMARY},
+            `username` varchar(255) NOT NULL,
+            `domain` varchar(255) NOT NULL,
+            `origem` varchar(16) NOT NULL,
+            `filtro` varchar(255) NOT NULL DEFAULT '',
+            `destino` varchar(255) NOT NULL,
+            `modo` varchar(16) NOT NULL,
+            `ligado` {BOOLEAN_TRUE},
+            `posicao` int(11) NOT NULL DEFAULT 0,
+            `atualizado` {DATETIME},
+            KEY username (`username`),
+            KEY domain (`domain`)
+        ) {INNODB} {UTF-8}
+    ");
+}
+
+function upgrade_1857_pgsql()
+{
+    $table = table_by_key('mailbox_redirect');
+    if (!_pgsql_object_exists($table)) {
+        db_query_parsed("
+            CREATE TABLE {IF_NOT_EXISTS} $table (
+                id {AUTOINCREMENT} {PRIMARY},
+                username varchar(255) NOT NULL,
+                domain varchar(255) NOT NULL,
+                origem varchar(16) NOT NULL,
+                filtro varchar(255) NOT NULL DEFAULT '',
+                destino varchar(255) NOT NULL,
+                modo varchar(16) NOT NULL,
+                ligado {BOOLEAN_TRUE},
+                posicao integer NOT NULL DEFAULT 0,
+                atualizado {DATETIME}
+            )
+        ");
+    }
+    # each index on its own, so that a second run creates the one that is missing
+    if (!_pgsql_object_exists('mailbox_redirect_username')) {
+        db_query_parsed("CREATE INDEX mailbox_redirect_username ON $table (username)");
+    }
+    if (!_pgsql_object_exists('mailbox_redirect_domain')) {
+        db_query_parsed("CREATE INDEX mailbox_redirect_domain ON $table (domain)");
+    }
+}
+
+function upgrade_1857_sqlite()
+{
+    $table = table_by_key('mailbox_redirect');
+    db_query_parsed("
+        CREATE TABLE {IF_NOT_EXISTS} $table (
+            id {AUTOINCREMENT},
+            username varchar(255) NOT NULL,
+            domain varchar(255) NOT NULL,
+            origem varchar(16) NOT NULL,
+            filtro varchar(255) NOT NULL DEFAULT '',
+            destino varchar(255) NOT NULL,
+            modo varchar(16) NOT NULL,
+            ligado {BOOLEAN_TRUE},
+            posicao integer NOT NULL DEFAULT 0,
+            atualizado {DATETIME}
+        )
+    ");
+    db_query_parsed("CREATE INDEX {IF_NOT_EXISTS} mailbox_redirect_username ON $table (username)");
+    db_query_parsed("CREATE INDEX {IF_NOT_EXISTS} mailbox_redirect_domain ON $table (domain)");
+}

@@ -4,6 +4,7 @@
 
 // mARTdesign: webmail permissions (explicit include, see MailboxHandler.php)
 require_once __DIR__ . '/WebmailPolicy.php';
+require_once __DIR__ . '/MailboxRedirect.php';
 
 /**
  * Handlers User level alias actions - e.g. add alias, get aliases, update etc.
@@ -355,6 +356,11 @@ class DomainHandler extends PFAHandler
             WebmailPolicy::deleteDomain($this->id); # mARTdesign: webmail permissions of the domain's mailboxes
         } catch (\Throwable $e) {
             error_log('DomainHandler::delete() webmail_policy cleanup skipped: ' . $e->getMessage());
+        }
+        try {
+            MailboxRedirect::deleteDomain($this->id); # mARTdesign: the webmail's redirects of the domain's mailboxes
+        } catch (\Throwable $e) {
+            error_log('DomainHandler::delete() mailbox_redirect cleanup skipped: ' . $e->getMessage());
         }
 
         # finally delete the domain

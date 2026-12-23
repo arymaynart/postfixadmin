@@ -5,6 +5,7 @@
 // mARTdesign: webmail permissions (explicit include: the classmap in vendor/ is not
 // regenerated on the server when the fork is updated with git)
 require_once __DIR__ . '/WebmailPolicy.php';
+require_once __DIR__ . '/MailboxRedirect.php';
 
 /**
  * Simple class to represent a user.
@@ -554,6 +555,11 @@ class MailboxHandler extends PFAHandler
             WebmailPolicy::deleteMailbox($this->id); # mARTdesign: webmail permissions
         } catch (\Throwable $e) {
             error_log('MailboxHandler::delete() webmail_policy cleanup skipped: ' . $e->getMessage());
+        }
+        try {
+            MailboxRedirect::deleteMailbox($this->id); # mARTdesign: the webmail's redirects
+        } catch (\Throwable $e) {
+            error_log('MailboxHandler::delete() mailbox_redirect cleanup skipped: ' . $e->getMessage());
         }
         db_delete($this->db_table, $this->id_field, $this->id); # finally delete the mailbox
 
