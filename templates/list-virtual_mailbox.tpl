@@ -10,7 +10,7 @@
 		{if $CONF.show_status===YES}<th></th>{/if}
 		<th>{$PALANG.pOverview_mailbox_username}</th>
 		{if $display_mailbox_aliases==true}
-			<th class="list-col-forward">{$PALANG.pOverview_forward_col}</th>
+			<th class="list-col-forward">{$PALANG.pRedir_coluna}</th>
 		{/if}
 		<th>{$PALANG.name}</th>
 		{if $CONF.quota===YES}<th>{$PALANG.pOverview_mailbox_quota}</th>{/if}
@@ -41,13 +41,17 @@
 			</td>
 			{if $display_mailbox_aliases==true}
 				<td class="list-col-forward">
-				{if empty($item.goto_other)}
-					<span class="mf-forward-none">{$PALANG.pOverview_forward_none}</span>
+				{* 22/12/2026: one badge per destination, panel (orange) or webmail (gray); layout approved by Ary *}
+				{if empty($item.redirs)}
+					<span class="mf-forward-none">{$PALANG.pRedir_nenhum}</span>
 				{else}
-					<span class="mf-forward-mode{if $item.goto_mailbox != 1} mf-forward-mode--only{/if}">{if $item.goto_mailbox == 1}{$PALANG.pOverview_forward_copy}{else}{$PALANG.pOverview_forward_only}{/if}</span>
-					{foreach from=$item.goto_other item=item2 key=j}
-						<span class="mf-forward-dest">{if $search eq ""}{$item2}{else}{$item2|replace:$search:"<span class='searchresult'>$search</span>"}{/if}</span>
+					<ul class="mf-redir-lista" role="list">
+					{foreach from=$item.redirs item=r}
+						{if $r.origem == 'painel'}{assign var="r_origem" value=$PALANG.pRedir_origem_painel}{else}{assign var="r_origem" value=$PALANG.pRedir_origem_webmail}{/if}
+						{if $r.tipo == 'encaminhamento'}{assign var="r_tipo" value=$PALANG.pRedir_tipo_encaminhamento}{else}{assign var="r_tipo" value=$PALANG.pRedir_tipo_redirecionamento}{/if}
+						<li class="mf-redir mf-redir--{$r.origem}{if !$r.ligado} mf-redir--desligado{/if}" title="{$r_origem} · {if $r.nome}{$r.nome}: {/if}{$r_tipo}: {$r.destino}{if !$r.ligado} ({$PALANG.pRedir_desligado_dica}){/if}"><span class="sr-only">{$r_origem}:&#160;</span>{if $r.nome}<span class="mf-redir-nome">{$r.nome}</span><span>:&#160;<wbr></span>{/if}<span class="mf-redir-tipo">{$r_tipo}</span><span>:&#160;<wbr></span><span class="mf-redir-destino">{if $search eq ""}{$r.destino}{else}{$r.destino|replace:$search:"<span class='searchresult'>$search</span>"}{/if}</span>{if !$r.ligado}<span class="mf-redir-off">&#160;·&#160;{$PALANG.pRedir_desligado}</span>{/if}</li>
 					{/foreach}
+					</ul>
 				{/if}
 				</td>
 			{/if}
@@ -110,7 +114,7 @@
 			{if $authentication_has_role.global_admin!==true && $CONF.alias_control_admin===YES}{assign var="edit_aliases" value=1}{/if}
 			{if $authentication_has_role.global_admin==true && $CONF.alias_control===YES}{assign var="edit_aliases" value=1}{/if}
 			{if $edit_aliases==1}
-				<td class="list-col-action"><a class="pfa-action-btn pfa-btn-alias" title="{$PALANG.pForward_button}" aria-label="{$PALANG.pForward_button}" href="edit.php?table=alias&amp;edit={$item.username|escape:"url"}"><svg class="pfa-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg></a></td>
+				<td class="list-col-action"><a class="pfa-action-btn pfa-btn-alias" title="{$PALANG.pRedir_acao}" aria-label="{$PALANG.pRedir_acao_aria|replace:'%s':$item.username}" href="edit.php?table=alias&amp;edit={$item.username|escape:"url"}"><svg class="pfa-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg></a></td>
 			{/if}
 			<td class="list-col-action"><a class="pfa-action-btn pfa-btn-edit" title="{$PALANG.edit}" aria-label="{$PALANG.edit}" href="edit.php?table=mailbox&amp;edit={$item.username|escape:"url"}"><svg class="pfa-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></a></td>
 			<td class="list-col-action">

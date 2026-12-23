@@ -143,6 +143,10 @@
   --mf-warning-text: var(--mf-amber-text);
   --mf-forca-amarelo: #e8b400;  /* barrinha de força (decisão do Ary, 06/12/2026): só forma */
   --mf-forca-lima: #8cc63f;
+  /* 22/12/2026: badge of a redirect made by the webmail (gray; the panel's one is the soft accent) */
+  --mf-redir-webmail-bg: #ece9e1;
+  --mf-redir-webmail-border: #b7b0a0;
+  --mf-redir-webmail-text: #3d3528;
 
   /* 07/12/2026, decisão do Ary: botão laranja sempre com texto branco, nos dois temas (em cor viva,
      texto branco ou creme; quem decide o conforto é a leitura, não a conta de contraste). Os valores são
@@ -222,6 +226,9 @@
   --mf-btn-danger-text: #ffffff;
 
   --mf-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+  --mf-redir-webmail-bg: #262626;
+  --mf-redir-webmail-border: #4a463e;
+  --mf-redir-webmail-text: #e6e0cc;
   --mf-shadow-dropdown: 0 16px 36px -4px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
@@ -2646,6 +2653,7 @@ div#login .pfa-login-alt a:focus {
 }
 
 .mf-filter-domain .form-control,
+.mf-filter-redir .form-control,
 .mf-filter-search .form-control {
   height: 36px;
   border-radius: 10px !important;
@@ -2658,6 +2666,27 @@ div#login .pfa-login-alt a:focus {
 
 .mf-filter-domain .form-control {
   min-width: 200px;
+  padding: 6px 12px;
+}
+
+/* 22/12/2026: "Redirecionamento" selector of the e-mail list, with its visible label */
+.mf-filter-redir {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mf-filter-redir label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mf-text-body);
+  white-space: nowrap;
+}
+
+.mf-filter-redir .form-control {
+  width: auto;
+  min-width: 190px;
   padding: 6px 12px;
 }
 
@@ -2685,6 +2714,7 @@ div#login .pfa-login-alt a:focus {
 }
 
 .mf-filter-domain .form-control:focus,
+.mf-filter-redir .form-control:focus,
 .mf-filter-search .form-control:focus {
   border-color: var(--mf-accent);
   box-shadow: 0 0 0 2px rgba(245, 71, 31, 0.2);
@@ -2692,6 +2722,7 @@ div#login .pfa-login-alt a:focus {
 }
 
 [data-theme="carbono"] .mf-filter-domain .form-control,
+[data-theme="carbono"] .mf-filter-redir .form-control,
 [data-theme="carbono"] .mf-filter-search .form-control {
   background-color: #141414;
 }
@@ -2702,6 +2733,11 @@ div#login .pfa-login-alt a:focus {
   .mf-filter-domain .form-control,
   .mf-filter-search .form-control {
     width: 100%;
+  }
+
+  .mf-filter-redir .form-control {
+    flex: 1;
+    min-width: 0;
   }
 }
 
@@ -2769,6 +2805,180 @@ div#login .pfa-login-alt a:focus {
   display: block;
   color: var(--mf-text);
   word-break: break-all;
+}
+
+/* 22/12/2026: column "Redirecionamentos" (layout approved by Ary): one badge per destination,
+   soft orange = the panel makes the redirect work, gray = the webmail does (the panel only shows it) */
+.mf-redir-lista {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mf-redir {
+  display: inline-flex;
+  align-items: baseline;
+  max-width: 440px;
+  box-sizing: border-box;
+  padding: 3px 9px;
+  border: 1px solid;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.mf-redir > span {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* only the destination gives way when the badge is too long: the name, the kind and "desligado" stay */
+.mf-redir > .mf-redir-destino {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mf-redir--painel {
+  background-color: var(--mf-accent-soft);
+  border-color: var(--mf-accent-border);
+  color: var(--mf-text);
+}
+
+.mf-redir--webmail {
+  background-color: var(--mf-redir-webmail-bg);
+  border-color: var(--mf-redir-webmail-border);
+  color: var(--mf-redir-webmail-text);
+}
+
+/* a disabled webmail rule: shown, but it does not redirect while it is off */
+.mf-redir.mf-redir--desligado {
+  background-color: transparent;
+  border-style: dashed;
+  color: var(--mf-text-body);
+}
+
+.mf-redir-nome {
+  display: inline-block;
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  font-weight: 700;
+}
+
+.mf-redir-tipo {
+  font-weight: 600;
+}
+
+.mf-redir-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--mf-text-body);
+}
+
+.mf-redir-legenda b {
+  color: var(--mf-text);
+}
+
+.mf-redir-legenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mf-redir-amostra {
+  flex: none;
+  width: 22px;
+  height: 14px;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 4px;
+}
+
+/* the webmail rows could not be read: said at the top of the table, where the list starts */
+.mf-redir-aviso {
+  margin: 0;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--mf-border-subtle);
+  background-color: var(--mf-amber-soft);
+  color: var(--mf-warning-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mf-table-empty form {
+  display: inline;
+  margin: 0 0 0 6px;
+}
+
+/* the same link as the footer's (.pfa-footer-meta a): dark text, the underline in the accent; the
+   vertical padding only widens the touch area, inside the sentence */
+.mf-table-empty .mf-redir-todos {
+  padding: 12px 2px;
+  border: 0;
+  background: none;
+  color: var(--mf-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--mf-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.mf-table-empty .mf-redir-todos:hover,
+.mf-table-empty .mf-redir-todos:focus {
+  text-decoration-thickness: 3px;
+}
+
+[data-theme="carbono"] .mf-table-empty .mf-redir-todos {
+  color: var(--mf-accent-text);
+  text-decoration: none;
+}
+
+[data-theme="carbono"] .mf-table-empty .mf-redir-todos:hover,
+[data-theme="carbono"] .mf-table-empty .mf-redir-todos:focus {
+  color: var(--mf-text);
+  text-decoration: underline;
+}
+
+/* notebooks: a badge at the limit would make the table scroll sideways at 1280 px */
+@media (min-width: 768px) and (max-width: 1365px) {
+  .mf-redir {
+    max-width: 400px;
+  }
+}
+
+@media (max-width: 767px) {
+  /* the table scrolls sideways (layout approved for the phone); the column keeps room for the badges */
+  .mf-redir-lista {
+    min-width: 230px;
+  }
+
+  .mf-redir {
+    display: inline-block;
+    max-width: 240px;
+    overflow-wrap: break-word;
+  }
+
+  .mf-redir > span:not(.sr-only),
+  .mf-redir > .mf-redir-destino,
+  .mf-redir-nome {
+    display: inline;
+    max-width: none;
+    overflow: visible;
+    white-space: normal;
+  }
 }
 
 /* Domain list: room for the longer quota / message-size headers
@@ -2853,6 +3063,7 @@ div#login .pfa-login-forgot a:focus {
   .mf-filter-bar .mf-tab,
   .mf-filter-bar .mf-tab-active,
   .mf-filter-domain .form-control,
+  .mf-filter-redir .form-control,
   .mf-filter-search .form-control {
     min-height: 44px;
     height: 44px;

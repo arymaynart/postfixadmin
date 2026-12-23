@@ -53,6 +53,18 @@
         {/if}
     </nav>
     <div class="mf-filter-controls">
+        {if $tab=='mailbox' && $display_mailbox_aliases}
+            {* 22/12/2026: who redirects, the panel or the webmail (public/list-virtual.php, model/MailboxRedirect.php) *}
+            <form name="frmRedir" method="post" action="list-virtual.php?tab=mailbox" class="mf-filter-redir">
+                <label for="mf-filter-redir-select">{$PALANG.pRedir_filtro_rotulo}</label>
+                <select name="fRedir" id="mf-filter-redir-select" class="form-control" onchange="this.form.submit();"{if $redir_foco} autofocus{/if}>
+                    {foreach from=$redir_opcoes key=opcao item=rotulo}
+                        <option value="{$opcao}"{if $opcao == $redir_filtro} selected="selected"{/if}{if !$redir_webmail_ok && ($opcao == 'webmail' || $opcao == 'sem')} disabled="disabled"{/if}>{$rotulo}</option>
+                    {/foreach}
+                </select>
+                <noscript><input class="mf-btn-secondary" type="submit" value="{$PALANG.pRedir_aplicar}"/></noscript>
+            </form>
+        {/if}
         <form name="frmOverview" method="get" action="{$smarty.config.url_list_virtual}" class="mf-filter-domain">
             <label class="sr-only" for="mf-filter-domain-select">{$PALANG.pOverview_domain_label}</label>
             {html_options name='domain' id='mf-filter-domain-select' class='form-control' output=$domain_list values=$domain_list selected=$domain_selected onchange="this.form.submit();"}
@@ -90,6 +102,7 @@
                     {/if}
                 </div>
             </div>
+            {if $display_mailbox_aliases && !$redir_webmail_ok}<p class="mf-redir-aviso">{$PALANG.pRedir_webmail_erro}</p>{/if}
             {if $nav_bar_mailbox.top}
                 <div class="mf-table-card-nav">{$nav_bar_mailbox.top}</div>
             {/if}
@@ -101,7 +114,7 @@
                     {if $tMailbox}
                         {include file="list-virtual_mailbox.tpl"}
                     {else}
-                        <tbody><tr><td class="text-center mf-table-empty">Nenhum e-mail encontrado.</td></tr></tbody>
+                        <tbody><tr><td class="text-center mf-table-empty">{if $display_mailbox_aliases && $redir_filtro != 'todos'}{$PALANG.pRedir_vazio}<form method="post" action="list-virtual.php?tab=mailbox"><input type="hidden" name="fRedir" value="todos"/><button type="submit" class="mf-redir-todos">{$PALANG.pRedir_ver_todos}</button></form>{else}Nenhum e-mail encontrado.{/if}</td></tr></tbody>
                     </table>
                     {/if}
             </div>
@@ -116,6 +129,14 @@
                 </form>
             {/if}
         </div>
+        {if $display_mailbox_aliases}
+            <div class="mf-redir-legenda">
+                <span class="mf-redir-legenda-item"><span class="mf-redir-amostra mf-redir--painel" aria-hidden="true"></span><b>{$PALANG.pRedir_origem_painel}:</b> {$PALANG.pRedir_legenda_painel}</span>
+                <span class="mf-redir-legenda-item"><span class="mf-redir-amostra mf-redir--webmail" aria-hidden="true"></span><b>{$PALANG.pRedir_origem_webmail}:</b> {$PALANG.pRedir_legenda_webmail}</span>
+                <span class="mf-redir-legenda-item"><span><b>{$PALANG.pRedir_tipo_encaminhamento}</b> = {$PALANG.pRedir_legenda_encaminhamento}</span></span>
+                <span class="mf-redir-legenda-item"><span><b>{$PALANG.pRedir_tipo_redirecionamento}</b> = {$PALANG.pRedir_legenda_redirecionamento}</span></span>
+            </div>
+        {/if}
     {/if}
 
     {*** Aliases ***}

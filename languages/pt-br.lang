@@ -614,7 +614,7 @@ $PALANG['pLogin_eyebrow_generic'] = 'Painel de E-mail';
 
 # mARTdesign: permissões do webmail (model/WebmailPolicy.php, DOCUMENTS/WEBMAIL_POLICY.md)
 $PALANG['pWebmail_forward_external'] = 'Webmail: bloquear redirecionamento para fora do domínio';
-$PALANG['pWebmail_forward_external_desc'] = 'Marcado, o webmail recusa nesta caixa o que manda a mensagem inteira para fora do domínio e das exceções abaixo: filtro novo ou alterado que redireciona ou copia, o Cco das identidades, o "Responder para", o "Encaminhar para" da tela de escrever e o "Re-enviar". Não alcança o filtro gravado antes (desative ou apague no webmail), as regras do Outlook ou do celular nem o encaminhamento deste painel. Escrever, responder e encaminhar continuam livres.';
+$PALANG['pWebmail_forward_external_desc'] = 'Marcado, o webmail recusa nesta caixa o que manda a mensagem inteira para fora do domínio e das exceções abaixo: regra nova ou alterada que redireciona ou copia (em Automações, Encaminhar ou Fora do Escritório), o Cco das identidades, o "Responder para", o "Encaminhar para" da tela de escrever e o "Re-enviar". Não alcança a regra gravada antes (desligue ou exclua no webmail), as regras do Outlook ou do celular nem o encaminhamento deste painel. Escrever, responder e encaminhar continuam livres.';
 $PALANG['pWebmail_forward_allowed_domains'] = 'Webmail: exceções ao bloqueio';
 $PALANG['pWebmail_forward_allowed_domains_desc'] = 'Domínios que continuam liberados quando o bloqueio acima está marcado, um por linha (como empresa.com.br; vale o domínio exato, sem os subdomínios). O domínio da própria caixa já está liberado. Sem o bloqueio, esta lista não tem efeito.';
 $PALANG['pWebmail_forward_allowed_domains_invalid'] = 'Itens que não são domínios: %s. Escreva só o domínio, como empresa.com.br, um por linha.';
@@ -630,13 +630,46 @@ $PALANG['pWebmail_apply'] = 'Aplicar';
 $PALANG['pWebmail_apply_note'] = 'Vale quando você salvar a caixa.';
 $PALANG['pWebmail_close'] = 'Fechar';
 $PALANG['pWebmail_forward_external_switch'] = 'Redirecionamento externo';
-$PALANG['pWebmail_forward_external_switch_desc'] = 'Filtros novos, Cco das identidades, “Responder para” e “Re‑enviar” para fora do domínio.';
-$PALANG['pWebmail_forward_existing'] = 'Desligar não alcança os filtros já gravados, as regras do Outlook ou do celular nem o encaminhamento deste painel.';
+$PALANG['pWebmail_forward_external_switch_desc'] = 'Regras novas (Automações, Encaminhar e Fora do Escritório), Cco das identidades, “Responder para” e “Re‑enviar” para fora do domínio.';
+$PALANG['pWebmail_forward_existing'] = 'Desligar não alcança as regras já gravadas no webmail, as do Outlook ou do celular nem o encaminhamento deste painel.';
 $PALANG['pWebmail_forward_settings_button'] = 'Editar os domínios liberados';
 $PALANG['pWebmail_forward_allowed_domains_title'] = 'Domínios liberados';
 $PALANG['pWebmail_forward_allowed_domains_dialog_desc'] = 'Com o redirecionamento externo desligado, estes domínios continuam liberados. O da própria caixa já está liberado.';
 $PALANG['pWebmail_forward_allowed_domains_hint'] = 'Um por linha (até 50), como empresa.com.br. Vale o domínio exato.';
 $PALANG['pViewlog_action_edit_webmail_policy'] = 'alterar permissões do webmail';
+
+# mARTdesign (22/12/2026): column "Redirecionamentos" of the e-mail list and the lock between the
+# panel and the webmail (model/MailboxRedirect.php)
+$PALANG['pRedir_coluna'] = 'Redirecionamentos';
+$PALANG['pRedir_nenhum'] = 'Sem redirecionamento';
+$PALANG['pRedir_filtro_rotulo'] = 'Redirecionamento';
+$PALANG['pRedir_opcao_todos'] = 'Todos os e-mails';
+$PALANG['pRedir_opcao_painel'] = 'Redirecionam pelo painel';
+$PALANG['pRedir_opcao_webmail'] = 'Redirecionam pelo webmail';
+$PALANG['pRedir_opcao_sem'] = 'Sem redirecionamento';
+$PALANG['pRedir_aplicar'] = 'Aplicar';
+$PALANG['pRedir_origem_painel'] = 'Painel';
+$PALANG['pRedir_origem_webmail'] = 'Webmail';
+$PALANG['pRedir_tipo_encaminhamento'] = 'encaminhamento';
+$PALANG['pRedir_tipo_redirecionamento'] = 'redirecionamento';
+$PALANG['pRedir_desligado'] = 'desligado';
+$PALANG['pRedir_desligado_dica'] = 'desligado, não redireciona';
+$PALANG['pRedir_resposta'] = 'Fora do Escritório';
+$PALANG['pRedir_filtro_sem_nome'] = 'Regra sem nome';
+$PALANG['pRedir_legenda_painel'] = 'o painel faz o redirecionamento';
+$PALANG['pRedir_legenda_webmail'] = 'só informa; quem redireciona é o webmail (Automações, Encaminhar ou Fora do Escritório)';
+$PALANG['pRedir_legenda_encaminhamento'] = 'fica na caixa e vai também para o destino';
+$PALANG['pRedir_legenda_redirecionamento'] = 'vai só para o destino';
+$PALANG['pRedir_webmail_erro'] = 'Não foi possível ler agora os redirecionamentos do webmail: a coluna mostra só os do painel.';
+$PALANG['pRedir_trava_painel'] = 'Este e-mail já tem redirecionamento ou encaminhamento ligado no webmail (%s). Sem cópia na caixa, o redirecionamento do painel faria o do webmail parar. Desligue antes o do webmail, no webmail desta conta, ou marque "Manter uma cópia na caixa deste e-mail" para encaminhar.';
+$PALANG['pRedir_trava_erro'] = 'Não foi possível conferir os redirecionamentos do webmail. Tente de novo em instantes.';
+$PALANG['pRedir_desc_filtro'] = 'regra "%s" de Automações para %s';
+$PALANG['pRedir_desc_encaminhar'] = 'tela Encaminhar para %s';
+$PALANG['pRedir_desc_resposta'] = 'Fora do Escritório para %s';
+$PALANG['pRedir_acao'] = 'Redirecionamento do painel';
+$PALANG['pRedir_acao_aria'] = 'Editar o redirecionamento do painel de %s';
+$PALANG['pRedir_vazio'] = 'Nenhum e-mail com esta opção de redirecionamento.';
+$PALANG['pRedir_ver_todos'] = 'Ver todos os e-mails';
 
 $PALANG['please_keep_this_as_last_entry'] = ''; # needed for language-check.sh
 /* vim: set expandtab ft=php softtabstop=3 tabstop=3 shiftwidth=3: */
