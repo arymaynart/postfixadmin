@@ -2650,3 +2650,113 @@ function upgrade_1857_sqlite()
     db_query_parsed("CREATE INDEX {IF_NOT_EXISTS} mailbox_redirect_username ON $table (username)");
     db_query_parsed("CREATE INDEX {IF_NOT_EXISTS} mailbox_redirect_domain ON $table (domain)");
 }
+
+/**
+ * mARTdesign: account migrations by IMAP (model/MailboxMigration.php). The panel writes the request and the server job
+ * (root crontab, /opt/migracao-contas) makes the copy and updates the row.
+ */
+function upgrade_1858_mysql()
+{
+    $table = table_by_key('mailbox_migration');
+    db_query_parsed("
+        CREATE TABLE {IF_NOT_EXISTS} $table (
+            `id` {AUTOINCREMENT} {PRIMARY},
+            `username` varchar(255) NOT NULL,
+            `domain` varchar(255) NOT NULL,
+            `provider` varchar(16) NOT NULL DEFAULT 'imap',
+            `src_email` varchar(255) NOT NULL,
+            `src_server` varchar(255) NOT NULL,
+            `src_port` int(11) NOT NULL DEFAULT 993,
+            `src_security` varchar(16) NOT NULL DEFAULT 'ssl',
+            `src_user` varchar(255) NOT NULL,
+            `auth` varchar(16) NOT NULL DEFAULT 'password',
+            `src_secret` text,
+            `status` varchar(16) NOT NULL DEFAULT 'waiting',
+            `error_code` varchar(32) NOT NULL DEFAULT '',
+            `error_detail` varchar(255) NOT NULL DEFAULT '',
+            `folder` varchar(255) NOT NULL DEFAULT '',
+            `msgs_done` int(11) NOT NULL DEFAULT 0,
+            `msgs_total` int(11) NOT NULL DEFAULT 0,
+            `skipped` text,
+            `skipped_count` int(11) NOT NULL DEFAULT 0,
+            `cancel_requested` int(11) NOT NULL DEFAULT 0,
+            `tries` int(11) NOT NULL DEFAULT 0,
+            `retry_at` datetime NULL,
+            `created` {DATETIME},
+            `modified` {DATETIME},
+            `finished` datetime NULL,
+            KEY status (`status`),
+            KEY username (`username`)
+        ) {INNODB} {UTF-8}
+    ");
+}
+
+function upgrade_1858_pgsql()
+{
+    $table = table_by_key('mailbox_migration');
+    if (!_pgsql_object_exists($table)) {
+        db_query_parsed("
+            CREATE TABLE {IF_NOT_EXISTS} $table (
+            id {AUTOINCREMENT} {PRIMARY},
+            username varchar(255) NOT NULL,
+            domain varchar(255) NOT NULL,
+            provider varchar(16) NOT NULL DEFAULT 'imap',
+            src_email varchar(255) NOT NULL,
+            src_server varchar(255) NOT NULL,
+            src_port integer NOT NULL DEFAULT 993,
+            src_security varchar(16) NOT NULL DEFAULT 'ssl',
+            src_user varchar(255) NOT NULL,
+            auth varchar(16) NOT NULL DEFAULT 'password',
+            src_secret text,
+            status varchar(16) NOT NULL DEFAULT 'waiting',
+            error_code varchar(32) NOT NULL DEFAULT '',
+            error_detail varchar(255) NOT NULL DEFAULT '',
+            folder varchar(255) NOT NULL DEFAULT '',
+            msgs_done integer NOT NULL DEFAULT 0,
+            msgs_total integer NOT NULL DEFAULT 0,
+            skipped text,
+            skipped_count integer NOT NULL DEFAULT 0,
+            cancel_requested integer NOT NULL DEFAULT 0,
+            tries integer NOT NULL DEFAULT 0,
+            retry_at timestamp with time zone NULL,
+            created {DATETIME},
+            modified {DATETIME},
+            finished timestamp with time zone NULL
+            )
+        ");
+    }
+}
+
+function upgrade_1858_sqlite()
+{
+    $table = table_by_key('mailbox_migration');
+    db_query_parsed("
+        CREATE TABLE {IF_NOT_EXISTS} $table (
+            id {AUTOINCREMENT},
+            username varchar(255) NOT NULL,
+            domain varchar(255) NOT NULL,
+            provider varchar(16) NOT NULL DEFAULT 'imap',
+            src_email varchar(255) NOT NULL,
+            src_server varchar(255) NOT NULL,
+            src_port integer NOT NULL DEFAULT 993,
+            src_security varchar(16) NOT NULL DEFAULT 'ssl',
+            src_user varchar(255) NOT NULL,
+            auth varchar(16) NOT NULL DEFAULT 'password',
+            src_secret text,
+            status varchar(16) NOT NULL DEFAULT 'waiting',
+            error_code varchar(32) NOT NULL DEFAULT '',
+            error_detail varchar(255) NOT NULL DEFAULT '',
+            folder varchar(255) NOT NULL DEFAULT '',
+            msgs_done integer NOT NULL DEFAULT 0,
+            msgs_total integer NOT NULL DEFAULT 0,
+            skipped text,
+            skipped_count integer NOT NULL DEFAULT 0,
+            cancel_requested integer NOT NULL DEFAULT 0,
+            tries integer NOT NULL DEFAULT 0,
+            retry_at datetime NULL,
+            created {DATETIME},
+            modified {DATETIME},
+            finished datetime NULL
+        )
+    ");
+}

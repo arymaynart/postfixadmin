@@ -30,6 +30,7 @@ class Router
         '/delete'          => 'delete.php',
         '/editactive'      => 'editactive.php',
         '/trocar-senhas'   => 'trocar-senhas.php',
+        '/migracoes'       => 'migracoes.php',
     ];
 
     /** @var array<string, string> Static user routes: clean path => script under public/users/ */
@@ -70,6 +71,7 @@ class Router
         'delete.php'            => '/delete',
         'editactive.php'        => '/editactive',
         'trocar-senhas.php'     => '/trocar-senhas',
+        'migracoes.php'         => '/migracoes',
         'list.php'              => '/list',
         'edit.php'              => '/edit',
     ];

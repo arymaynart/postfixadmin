@@ -146,6 +146,7 @@ $CONF['database_tables'] = array (
     'dkim_signing' => 'dkim_signing',
     'webmail_policy' => 'webmail_policy', // mARTdesign: webmail permissions (model/WebmailPolicy.php)
     'mailbox_redirect' => 'mailbox_redirect', // mARTdesign: the webmail's redirects (model/MailboxRedirect.php)
+    'mailbox_migration' => 'mailbox_migration', // mARTdesign: account migrations by IMAP (model/MailboxMigration.php)
 );
 
 // Site Admin
@@ -541,6 +542,16 @@ $CONF['logging'] = 'YES';
 // Fetchmail
 // If you don't want fetchmail tab set this to 'NO';
 $CONF['fetchmail'] = 'YES';
+
+// mARTdesign: account migrations by IMAP (menu "Migrations", super administrators only). The copy is made by a job on the
+// server, which holds the private key; the panel only encrypts the source account's secret with this public key (PEM text).
+// Empty = the screen opens, but nothing can be registered.
+$CONF['migration_public_key'] = '';
+// Outlook.com and Microsoft 365: the client ID of the application registered in Microsoft Entra (it is not a secret).
+// Empty = only Gmail and common IMAP servers.
+$CONF['migration_microsoft_client_id'] = '';
+// Only for tests: another address for Microsoft's sign-in service.
+$CONF['migration_microsoft_url'] = '';
 
 // fetchmail_extra_options allows users to specify any fetchmail options and any MDA
 // (it will even accept 'rm -rf /' as MDA!)

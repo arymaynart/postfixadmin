@@ -68,6 +68,9 @@
                             </ul>
                         </li>
                     {/if}
+                    {if $authentication_has_role.global_admin}
+                        <li><a class="btn navbar-btn" href="{#url_migrations#}">{$PALANG.pMig_titulo}</a></li>
+                    {/if}
                     {if $CONF.sendmail==='YES'}
                         <li class="dropdown">
                             <a class="btn navbar-btn dropdown-toggle" data-toggle="dropdown" role="button"
