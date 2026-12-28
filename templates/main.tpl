@@ -6,7 +6,7 @@
     </div>
     <div class="mf-page-header-actions">
         <div class="mf-header-control">
-            <form method="GET" action="">
+            <form method="post" action="main.php" role="search">
                 <input type="text" id="q" name="q" class="form-control" value="{$q}" autofocus="autofocus"
                        placeholder="{$PALANG.pMain_global_search_placeholder}"
                        aria-label="{$PALANG.pMain_global_search}">
@@ -20,6 +20,14 @@
 </div>
 
 <div class="mf-content" id="main_menu">
+    {if $q != ''}
+        <form method="post" action="main.php" class="mf-search-chips">
+            <span>{$PALANG.searchparams}</span>
+            <span class="mf-badge-solid">{$q}</span>
+            {if empty($domains) && empty($mailboxes) && empty($aliases)}<span>{$PALANG.pSearch_nothing}</span>{/if}
+            <button type="submit" name="q" value="" class="mf-link-btn">{$PALANG.pSearch_clear}</button>
+        </form>
+    {/if}
     {if !empty($domains) || !empty($mailboxes) || !empty($aliases)}
         <div class="mf-table-wrapper">
             <div class="mf-nav-list">

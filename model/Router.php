@@ -92,6 +92,13 @@ class Router
         'password-change.php'  => '/users/password-change',
     ];
 
+    /** @var array<string, list<string>> Passing choices, kept in the session: never in an address */
+    private const PASSING_PARAMS = [
+        'list-virtual.php' => ['limit', 'search', 'go'],
+        'list.php'         => ['search', 'searchmode', 'reset_search', 'go'],
+        'viewlog.php'      => ['page', 'go'],
+    ];
+
     private static bool $currentUserContext = false;
     private static string $currentBasePath = '';
 
@@ -258,7 +265,213 @@ class Router
             ];
         }
 
+        // mARTdesign (22/12/2026): what identifies the screen goes in the path (DOCUMENTS/CLEAN_URLS.md).
+        // Generated with a trailing slash, so a path never ends in a domain: many web servers block
+        // paths ending in .ht, .pl, .py, .sh or .zip, which are also real top-level domains.
+        $seg = '([^/]+)';
+        $routes = [
+            // /virtual/{domain}/{tab}/ and /virtual/{domain}/
+            ['#^/virtual/' . $seg . '(?:/([a-z_]+))?$#', 'list-virtual.php', ['domain', 'tab'], ['domain' => 'domain']],
+            // /edit/{table}/new/{domain}/ and /edit/{table}/new/ (create)
+            ['#^/edit/([a-z]+)/new(?:/' . $seg . ')?$#', 'edit.php', ['table', 'domain'], ['domain' => 'domain']],
+            // /edit/{table}/{id}/ (edit)
+            ['#^/edit/([a-z]+)/' . $seg . '$#', 'edit.php', ['table', 'edit'], ['edit' => 'id']],
+            // /list/{table}/csv/ and /list/{table}/{domain}/csv/ (file to download, read only)
+            ['#^/list/([a-z]+)/(csv)$#', 'list.php', ['table', 'output'], []],
+            ['#^/list/([a-z]+)/' . $seg . '/(csv)$#', 'list.php', ['table', 'domain', 'output'], ['domain' => 'domain']],
+            // /list/{table}/{admin address}/ (the list as that admin sees it) and /list/{table}/{domain}/
+            ['#^/list/([a-z]+)/([^/]+(?:@|%40)[^/]+)$#i', 'list.php', ['table', 'username'], ['username' => 'address']],
+            ['#^/list/([a-z]+)/' . $seg . '$#', 'list.php', ['table', 'domain'], ['domain' => 'domain']],
+            // /viewlog/{domain}/
+            ['#^/viewlog/' . $seg . '$#', 'viewlog.php', ['fDomain'], ['fDomain' => 'domain']],
+            // /vacation/{address}/
+            ['#^/vacation/' . $seg . '$#', 'vacation.php', ['username'], ['username' => 'address']],
+            // /migracoes/nova/, /migracoes/editar/{number}/ and /migracoes/autorizar/{number}/
+            ['#^/migracoes/(nova)$#', 'migracoes.php', ['acao'], []],
+            ['#^/migracoes/(editar|autorizar)/([0-9]{1,10})$#', 'migracoes.php', ['acao', 'id'], []],
+        ];
+        foreach ($routes as [$regex, $script, $names, $checks]) {
+            if (!preg_match($regex, $path, $m)) {
+                continue;
+            }
+            $params = [];
+            foreach ($names as $i => $name) {
+                if (!isset($m[$i + 1]) || $m[$i + 1] === '') {
+                    continue;
+                }
+                $value = rawurldecode($m[$i + 1]);
+                $kind = $checks[$name] ?? null;
+                if ($kind !== null && !self::isSegmentValue($value, $kind)) {
+                    return null;
+                }
+                $params[$name] = $value;
+            }
+            return [
+                'script'       => $script,
+                'user_context' => false,
+                'params'       => $params,
+            ];
+        }
+
         return null;
+    }
+
+    /**
+     * Whether a decoded path segment is acceptable as a domain, a mailbox/alias address or another id.
+     * Never a slash, a NUL or a control character; never "." or ".." or starting with a dot.
+     */
+    public static function isSegmentValue(string $value, string $kind): bool
+    {
+        if ($value === '' || strlen($value) > 320 || preg_match('/[\x00-\x1f\x7f\/\\\\]/', $value) || $value[0] === '.') {
+            return false;
+        }
+        $domain = '(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z0-9-]{2,63}';
+        switch ($kind) {
+            case 'domain':
+                return (bool) preg_match('/^' . $domain . '$/', $value);
+            case 'address':
+                return (bool) preg_match('/^[^@\s]+@' . $domain . '$/', $value);
+            default: // 'id': any other record key (mailbox, alias, domain, admin, a number)
+                return $value !== 'new' && !preg_match('/\s/', $value);
+        }
+    }
+
+    /**
+     * A path segment for a value: percent-encoded, keeping "@" and "+" readable (both are valid in a path).
+     */
+    private static function segment(string $value): string
+    {
+        return strtr(rawurlencode($value), ['%40' => '@', '%2B' => '+']);
+    }
+
+    /**
+     * Move the parameters that identify the screen from the query into the path, with a trailing slash.
+     * Returns the path to append to the route ('' when nothing moves); $params keeps the rest.
+     *
+     * @param array<string, mixed> $params
+     */
+    private static function identityPath(string $script, array &$params, string $table = ''): string
+    {
+        $str = static function ($v): ?string {
+            return is_string($v) && $v !== '' ? $v : null;
+        };
+        switch ($script) {
+            case 'list-virtual.php':
+                $domain = $str($params['domain'] ?? null);
+                if ($domain === null || !self::isSegmentValue($domain, 'domain')) {
+                    return '';
+                }
+                unset($params['domain']);
+                $path = '/' . self::segment($domain);
+                $tab = $str($params['tab'] ?? null);
+                if ($tab !== null && preg_match('/^[a-z_]+$/', $tab)) {
+                    $path .= '/' . $tab;
+                    unset($params['tab']);
+                }
+                return $path . '/';
+            case 'edit.php':
+                if ($table === 'adminpassword') { // the admin's own password: nothing is created
+                    return '/';
+                }
+                $id = $str($params['edit'] ?? null);
+                if ($id !== null && self::isSegmentValue($id, 'id')) {
+                    unset($params['edit']);
+                    return '/' . self::segment($id) . '/';
+                }
+                if ($id !== null) {
+                    return '';
+                }
+                $domain = $str($params['domain'] ?? null);
+                if ($domain !== null && self::isSegmentValue($domain, 'domain')) {
+                    unset($params['domain']);
+                    return '/new/' . self::segment($domain) . '/';
+                }
+                return '/new/';
+            case 'list.php':
+                $path = '/';
+                $domain = $str($params['domain'] ?? null);
+                $username = $str($params['username'] ?? null);
+                if ($domain === null) {
+                    unset($params['domain']); // an empty "domain=" means no domain
+                }
+                if ($domain !== null && self::isSegmentValue($domain, 'domain')) {
+                    unset($params['domain']);
+                    $path .= self::segment($domain) . '/';
+                } elseif ($domain === null && $username !== null && ($params['output'] ?? '') === '' && self::isSegmentValue($username, 'address')) {
+                    unset($params['username']);
+                    $path .= self::segment($username) . '/';
+                }
+                if (($params['output'] ?? null) === 'csv') {
+                    unset($params['output']);
+                    $path .= 'csv/';
+                }
+                return $path;
+            case 'migracoes.php':
+                $action = $str($params['acao'] ?? null);
+                $id = $params['id'] ?? null;
+                if ($action === 'nova') {
+                    unset($params['acao']);
+                    return '/nova/';
+                }
+                if (in_array($action, ['editar', 'autorizar'], true) && is_string($id) && preg_match('/^[0-9]{1,10}\z/', $id)) {
+                    unset($params['acao'], $params['id']);
+                    return '/' . $action . '/' . $id . '/';
+                }
+                return '';
+            case 'viewlog.php':
+                $domain = $str($params['fDomain'] ?? null);
+                if ($domain !== null && self::isSegmentValue($domain, 'domain')) {
+                    unset($params['fDomain']);
+                    return '/' . self::segment($domain) . '/';
+                }
+                return '';
+            case 'vacation.php':
+                $address = $str($params['username'] ?? null);
+                if ($address !== null && self::isSegmentValue($address, 'address')) {
+                    unset($params['username']);
+                    return '/' . self::segment($address) . '/';
+                }
+                return '';
+        }
+        return '';
+    }
+
+    /**
+     * The canonical clean URL of a GET request to one of the screens whose identity now lives in the path
+     * (list-virtual, list, edit, viewlog, vacation, migracoes), or null when the request already is canonical or is not
+     * one of them. Used by public/router.php to answer old addresses ("?domain=...&tab=...") with a 301.
+     *
+     * @param array<string, mixed> $routeParams parameters taken from the path
+     * @param array<string, mixed> $query       the query string, decoded ($_GET before the route params)
+     */
+    public static function canonicalRedirect(string $script, array $routeParams, array $query, string $requestUri, string $basePath = ''): ?string
+    {
+        if (!in_array($script, ['list-virtual.php', 'list.php', 'edit.php', 'viewlog.php', 'vacation.php', 'migracoes.php'], true)) {
+            return null;
+        }
+        // the passing choices (search and page) live in the session: an old address that carries them opens
+        // the screen without them
+        foreach (self::PASSING_PARAMS[$script] ?? [] as $name) {
+            unset($query[$name]);
+        }
+        $params = array_merge($query, $routeParams); // the path wins over the query
+        $legacy = $script . (count($params) > 0 ? '?' . http_build_query($params) : '');
+        $canonical = self::url($legacy, false, $basePath);
+        if ($canonical === $legacy) {
+            return null;
+        }
+
+        $reqPath = rawurldecode((string) (parse_url($requestUri, PHP_URL_PATH) ?: '/'));
+        $reqQuery = [];
+        parse_str((string) (parse_url($requestUri, PHP_URL_QUERY) ?: ''), $reqQuery);
+        $canPath = rawurldecode((string) (parse_url($canonical, PHP_URL_PATH) ?: '/'));
+        $canQuery = [];
+        parse_str((string) (parse_url($canonical, PHP_URL_QUERY) ?: ''), $canQuery);
+
+        if ($reqPath === $canPath && $reqQuery == $canQuery) {
+            return null;
+        }
+        return $canonical;
     }
 
     /**
@@ -331,6 +544,12 @@ class Router
         ) {
             $route .= '/' . $params['table'];
             unset($params['table']);
+            // mARTdesign: the record or the domain goes in the path too (edit and list)
+            if (in_array($cleanScript, ['list.php', 'edit.php'], true)) {
+                $route .= self::identityPath($cleanScript, $params, (string) substr($route, strrpos($route, '/') + 1));
+            }
+        } elseif (!$targetUserContext && in_array($cleanScript, ['list-virtual.php', 'viewlog.php', 'vacation.php', 'migracoes.php'], true)) {
+            $route .= self::identityPath($cleanScript, $params);
         }
 
         $rebuiltQuery = count($params) > 0 ? '?' . http_build_query($params) : '';

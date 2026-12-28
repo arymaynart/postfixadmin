@@ -36,7 +36,11 @@ if (authentication_has_role("user")) {
     exit(0);
 }
 
-if (isset($_GET["abort"]) && $_GET["abort"] == "1" && authentication_mfa_incomplete()) {
+# mARTdesign (28/12/2026): only by POST, with the token
+if (safepost('abort') === '1' && authentication_mfa_incomplete()) {
+    if (!isset($_SESSION['PFA_token']) || !hash_equals((string) $_SESSION['PFA_token'], safepost('token'))) {
+        pfa_handle_invalid_token();
+    }
     session_unset();
     session_destroy();
     session_start();

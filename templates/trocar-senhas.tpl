@@ -27,7 +27,7 @@
                     <input type="hidden" name="chave" value="{$lote_chave}"/>
                     <input type="hidden" name="confirmar" value="1"/>
                     <button type="submit" class="mf-btn-primary">{$PALANG.pLote_confirmar}</button>
-                    <a href="list-virtual.php" class="mf-btn-secondary">{$PALANG.pLote_voltar}</a>
+                    <a href="{$lote_volta}" class="mf-btn-secondary">{$PALANG.pLote_voltar}</a>
                 </form>
             {else}
                 {if $lote_resultado}
@@ -57,7 +57,7 @@
                     </div>
                 {/if}
                 <div class="mf-lote-acoes">
-                    <a href="list-virtual.php" class="mf-btn-secondary">{$PALANG.pLote_fim}</a>
+                    <a href="{$lote_volta}" class="mf-btn-secondary">{$PALANG.pLote_fim}</a>
                 </div>
             {/if}
             </div>

@@ -447,6 +447,8 @@ $PALANG['pEdit_dbLog_editactive'] = 'change active state';
 
 $PALANG['pSearch'] = 'search';
 $PALANG['pSearch_welcome'] = 'Searching for: ';
+$PALANG['pSearch_clear'] = 'Clear search';
+$PALANG['pSearch_nothing'] = 'Nothing found.';
 
 $PALANG['pReturn_to'] = 'Return to';
 

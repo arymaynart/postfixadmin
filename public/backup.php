@@ -40,10 +40,15 @@ if (db_pgsql()) {
     die;
 }
 
-if (safeget('download') == "") {
+# mARTdesign (28/12/2026): the download is an action: only by POST, with the token
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     $smarty->assign('smarty_template', 'backupwarning');
     $smarty->display('index.tpl');
     die;
+}
+
+if (!isset($_SESSION['PFA_token']) || !hash_equals((string) $_SESSION['PFA_token'], safepost('token'))) {
+    pfa_handle_invalid_token();
 }
 
 # Still here? Then let's create the database dump...
@@ -67,7 +72,7 @@ $res = `$cmd`;
 echo $res;
 */
 
-if ($_SERVER['REQUEST_METHOD'] == "GET") {
+if (safepost('download') === '1') {
     umask(077);
     $path = (ini_get('upload_tmp_dir') != '') ? ini_get('upload_tmp_dir') : '/tmp';
     date_default_timezone_set(@date_default_timezone_get()); # Suppress date.timezone warnings

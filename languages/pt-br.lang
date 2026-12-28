@@ -391,6 +391,8 @@ $PALANG['pEdit_dbLog_editactive'] = 'habilitar/desabilitar';
 
 $PALANG['pSearch'] = 'Pesquisar';
 $PALANG['pSearch_welcome'] = 'Pesquisando por: ';
+$PALANG['pSearch_clear'] = 'Limpar busca';
+$PALANG['pSearch_nothing'] = 'Nada encontrado.';
 
 $PALANG['pReturn_to'] = 'Retornar para';
 

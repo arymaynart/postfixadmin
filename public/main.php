@@ -36,7 +36,13 @@ $CONF = Config::getInstance()->getAll();
 $smarty = PFASmarty::getInstance();
 
 
-$q = safeget('q');
+# mARTdesign (28/12/2026): the search arrives by POST, lives in the session and never in the address
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $_SESSION['main:q'] = substr(trim(safepost('q')), 0, 255);
+    header('Location: main.php', true, 303);
+    exit;
+}
+$q = safesession('main:q');
 
 $smarty->assign('q', '');
 

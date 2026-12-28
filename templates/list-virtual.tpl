@@ -1,10 +1,7 @@
 {assign var="file" value=$smarty.config.url_list_virtual}
-{if isset($search._)}
-    {assign var="searchsuffix" value="&amp;search[_]={$search._|escape:"url"}"}
-{else}
-    {assign var="searchsuffix" value=""}
-{/if}
-{assign var="tab_domain_url" value=$smarty.get.domain|default:$fDomain|escape:"url"}
+{* 28/12/2026: the address says the domain and the tab; search, page and selectors go by POST (public/list-virtual.php) *}
+{assign var="tab_domain_url" value=$fDomain|escape:"url"}
+{assign var="list_url" value="list-virtual.php?domain={$tab_domain_url}&amp;tab="}
 
 {if $tab=='alias'}
     {assign var="mf_tab_title" value=$PALANG.pOverview_alias_title}
@@ -23,18 +20,12 @@
         </a>
         <p class="mf-eyebrow">{$PALANG.pAdminMenu_virtual} · {$PALANG.pOverview_domain_label}</p>
         <h1 class="mf-page-title">
-            {if isset($search._)}
-                {$PALANG.pSearch_welcome} {$search._}
-            {else}
-                {$fDomain}
-            {/if}
+            {$fDomain}
         </h1>
-        {if !isset($search._)}
-            <div class="mf-header-meta">
-                <span class="mf-badge">{$PALANG.pOverview_mailbox_title}: {$limit.mailbox_count} / {$limit.mailboxes}</span>
-                <span class="mf-badge-solid">{$PALANG.aliases}: {$limit.alias_count} / {$limit.aliases}</span>
-            </div>
-        {/if}
+        <div class="mf-header-meta">
+            <span class="mf-badge">{$PALANG.pOverview_mailbox_title}: {$limit.mailbox_count} / {$limit.mailboxes}</span>
+            <span class="mf-badge-solid">{$PALANG.aliases}: {$limit.alias_count} / {$limit.aliases}</span>
+        </div>
     </div>
 </div>
 
@@ -42,20 +33,20 @@
 <div class="mf-tab-strip mf-filter-bar">
     <nav class="mf-tabs" aria-label="{$PALANG.pAdminMenu_virtual}">
         {if $tab=='mailbox'}<span class="mf-tab-active" aria-current="page">{$PALANG.pOverview_mailbox_title} <span class="mf-tab-count">{$tMailbox|count}</span></span>
-        {else}<a class="mf-tab" href="?domain={$tab_domain_url}&amp;tab=mailbox{$searchsuffix}">{$PALANG.pOverview_mailbox_title} <span class="mf-tab-count">{$tMailbox|count}</span></a>{/if}
+        {else}<a class="mf-tab" href="{$list_url}mailbox">{$PALANG.pOverview_mailbox_title} <span class="mf-tab-count">{$tMailbox|count}</span></a>{/if}
 
         {if $tab=='alias'}<span class="mf-tab-active" aria-current="page">{$PALANG.pOverview_alias_title} <span class="mf-tab-count">{$tAlias|count}</span></span>
-        {else}<a class="mf-tab" href="?domain={$tab_domain_url}&amp;tab=alias{$searchsuffix}">{$PALANG.pOverview_alias_title} <span class="mf-tab-count">{$tAlias|count}</span></a>{/if}
+        {else}<a class="mf-tab" href="{$list_url}alias">{$PALANG.pOverview_alias_title} <span class="mf-tab-count">{$tAlias|count}</span></a>{/if}
 
         {if $boolconf_alias_domain}
             {if $tab=='alias_domain'}<span class="mf-tab-active" aria-current="page">{$PALANG.pOverview_alias_domain_title} <span class="mf-tab-count">{$tAliasDomains|count}</span></span>
-            {else}<a class="mf-tab" href="?domain={$tab_domain_url}&amp;tab=alias_domain{$searchsuffix}">{$PALANG.pOverview_alias_domain_title} <span class="mf-tab-count">{$tAliasDomains|count}</span></a>{/if}
+            {else}<a class="mf-tab" href="{$list_url}alias_domain">{$PALANG.pOverview_alias_domain_title} <span class="mf-tab-count">{$tAliasDomains|count}</span></a>{/if}
         {/if}
     </nav>
     <div class="mf-filter-controls">
         {if $tab=='mailbox' && $display_mailbox_aliases}
             {* 22/12/2026: who redirects, the panel or the webmail (public/list-virtual.php, model/MailboxRedirect.php) *}
-            <form name="frmRedir" method="post" action="list-virtual.php?tab=mailbox" class="mf-filter-redir">
+            <form name="frmRedir" method="post" action="{$list_url}mailbox" class="mf-filter-redir">
                 <label for="mf-filter-redir-select">{$PALANG.pRedir_filtro_rotulo}</label>
                 <select name="fRedir" id="mf-filter-redir-select" class="form-control" onchange="this.form.submit();"{if $redir_foco} autofocus{/if}>
                     {foreach from=$redir_opcoes key=opcao item=rotulo}
@@ -65,22 +56,27 @@
                 <noscript><input class="mf-btn-secondary" type="submit" value="{$PALANG.pRedir_aplicar}"/></noscript>
             </form>
         {/if}
-        <form name="frmOverview" method="get" action="{$smarty.config.url_list_virtual}" class="mf-filter-domain">
+        <form name="frmOverview" method="post" action="{$list_url}{$tab|escape:"url"}" class="mf-filter-domain">
             <label class="sr-only" for="mf-filter-domain-select">{$PALANG.pOverview_domain_label}</label>
-            {html_options name='domain' id='mf-filter-domain-select' class='form-control' output=$domain_list values=$domain_list selected=$domain_selected onchange="this.form.submit();"}
-            <input type="hidden" name="limit" value="0"/>
-            <input type="hidden" name="tab" value="{$tab|escape:"html"}"/>
+            {html_options name='fDomain' id='mf-filter-domain-select' class='form-control' output=$domain_list values=$domain_list selected=$domain_selected onchange="this.form.submit();"}
             <noscript><input class="mf-btn-secondary" type="submit" name="go" value="{$PALANG.go}"/></noscript>
         </form>
-        <form name="search" method="post" action="list-virtual.php?tab={$tab|escape:"url"}" class="mf-filter-search" role="search">
+        <form name="search" method="post" action="{$list_url}{$tab|escape:"url"}" class="mf-filter-search" role="search">
             <label class="sr-only" for="mf-filter-search-input">{$PALANG.pOverview_search_label}</label>
             <svg class="mf-filter-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input class="form-control" id="mf-filter-search-input" type="search" name="search[_]" placeholder="{$PALANG.pOverview_search_label}" value="{if isset($search._)}{$search._|escape:"html"}{/if}"/>
+            <input class="form-control" id="mf-filter-search-input" type="search" name="search[_]" placeholder="{$PALANG.pOverview_search_label}" value="{if isset($search._)}{$search._}{/if}"/>
         </form>
     </div>
 </div>
 
 <div class="mf-content">
+    {if isset($search._)}
+        <form method="post" action="{$list_url}{$tab|escape:"url"}" class="mf-search-chips">
+            <span>{$PALANG.searchparams}</span>
+            <span class="mf-badge-solid">{$search._}</span>
+            <button type="submit" name="search[_]" value="" class="mf-link-btn">{$PALANG.pSearch_clear}</button>
+        </form>
+    {/if}
     {*** Mailboxes ***}
     {if $tab=='mailbox'}
         <div id="mailboxes" class="mf-table-wrapper mf-table-card">
@@ -114,7 +110,7 @@
                     {if $tMailbox}
                         {include file="list-virtual_mailbox.tpl"}
                     {else}
-                        <tbody><tr><td class="text-center mf-table-empty">{if $display_mailbox_aliases && $redir_filtro != 'todos'}{$PALANG.pRedir_vazio}<form method="post" action="list-virtual.php?tab=mailbox"><input type="hidden" name="fRedir" value="todos"/><button type="submit" class="mf-redir-todos">{$PALANG.pRedir_ver_todos}</button></form>{else}Nenhum e-mail encontrado.{/if}</td></tr></tbody>
+                        <tbody><tr><td class="text-center mf-table-empty">{if $display_mailbox_aliases && $redir_filtro != 'todos'}{$PALANG.pRedir_vazio}<form method="post" action="{$list_url}mailbox"><input type="hidden" name="fRedir" value="todos"/><button type="submit" class="mf-redir-todos">{$PALANG.pRedir_ver_todos}</button></form>{else}Nenhum e-mail encontrado.{/if}</td></tr></tbody>
                     </table>
                     {/if}
             </div>

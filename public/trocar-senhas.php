@@ -21,13 +21,19 @@ $CONF = Config::getInstance()->getAll();
 $smarty = PFASmarty::getInstance();
 $PALANG = $CONF['__LANG'];
 $admin = authentication_get_username();
+# back to the domain the list was showing, with its search and page (public/list-virtual.php)
+$lote_volta = 'list-virtual.php';
+if (safesession('list-virtual:domain') !== '') {
+    $lote_volta .= '?' . http_build_query(['domain' => safesession('list-virtual:domain'), 'tab' => 'mailbox']);
+}
+$smarty->assign('lote_volta', $lote_volta);
 
 // as senhas aparecem nesta página: nada de cache
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: list-virtual.php');
+    header('Location: ' . $lote_volta);
     exit;
 }
 
@@ -69,7 +75,7 @@ if (safepost('confirmar') !== '1') {
     $contas = lote_contas_validas($_POST['contas'] ?? [], $admin);
     if (!$contas) {
         flash_error($PALANG['pLote_nenhuma']);
-        header('Location: list-virtual.php');
+        header('Location: ' . $lote_volta);
         exit;
     }
     $chave = bin2hex(random_bytes(16));
@@ -84,7 +90,7 @@ if (safepost('confirmar') !== '1') {
     unset($_SESSION['pfa_lote_senhas']);
     if (!is_array($sessao) || !hash_equals((string)($sessao['chave'] ?? ''), safepost('chave'))) {
         flash_error($PALANG['pLote_expirou']);
-        header('Location: list-virtual.php');
+        header('Location: ' . $lote_volta);
         exit;
     }
 

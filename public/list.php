@@ -22,6 +22,7 @@ require_once('common.php');
 # if (safeget('token') != $_SESSION['PFA_token']) die('Invalid token!');
 
 $username = authentication_get_username(); # enforce login
+$own_username = $username;
 
 $CONF = Config::getInstance()->getAll();
 $smarty = PFASmarty::getInstance();
@@ -43,7 +44,7 @@ $is_superadmin = 0;
 
 if (authentication_has_role('global-admin')) { # more permissions? Fine!
     $is_superadmin = 1;
-    $username = safepost('username', safeget('username', $username)); # prefer POST over GET variable
+    $username = safeget('username', $username);
 }
 
 // some default, see https://github.com/postfixadmin/postfixadmin/pull/868
@@ -68,27 +69,33 @@ if ($is_admin) {
     }
 }
 
+# mARTdesign (28/12/2026): the admin choice goes in the address and the search in the session; both arrive by
+# POST and the answer is a redirect, so nothing passing stays in the address
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $para = ['table' => $table];
+    $chosen = $is_superadmin ? safepost('username', $username) : $username;
+    if ($chosen !== $own_username) {
+        $para['username'] = $chosen;
+    }
+    if (isset($_POST['reset_search']) || isset($_POST['search'])) {
+        $term = is_array($_POST['search'] ?? null) ? ($_POST['search']['_'] ?? '') : '';
+        $term = is_string($term) && !isset($_POST['reset_search']) ? substr(trim($term), 0, 255) : '';
+        $_SESSION["search_$table"] = $term === '' ? [] : ['_' => $term];
+        $_SESSION["searchmode_$table"] = [];
+    }
+    header('Location: list.php?' . http_build_query($para), true, 303);
+    exit;
+}
+
 $search = [];
 $searchmode = [];
-if (isset($_GET['search']) && is_array($_GET['search'])) {
-    $search = $_GET['search'];
-} elseif (isset($_SESSION["search_$table"]) && is_array($_SESSION["search_$table"])) {
+if (isset($_SESSION["search_$table"]) && is_array($_SESSION["search_$table"])) {
     $search = $_SESSION["search_$table"];
 }
 
-if (isset($_GET['searchmode']) && is_array($_GET['searchmode'])) {
-    $searchmode = $_GET['searchmode'];
-} elseif (isset($_SESSION["searchmode_$table"]) && is_array($_SESSION["searchmode_$table"])) {
+if (isset($_SESSION["searchmode_$table"]) && is_array($_SESSION["searchmode_$table"])) {
     $searchmode = $_SESSION["searchmode_$table"];
 }
-
-if (array_key_exists('reset_search', $_GET)) {
-    $search = array();
-    $searchmode = array();
-}
-
-$_SESSION["search_$table"] = $search;
-$_SESSION["searchmode_$table"] = $searchmode;
 
 if (count($search)) {
     $handler->getList($search, $searchmode);
@@ -106,7 +113,7 @@ if (count($handler->infomsg)) {
     flash_error($handler->infomsg);
 }
 
-$fDomain = safepost('fDomain', safeget('domain', safesession('list-virtual:domain')));
+$fDomain = safeget('domain'); # the CSV of one domain; without it, everything the admin sees
 
 if (safeget('output') == 'csv') {
     $out = fopen('php://output', 'w');

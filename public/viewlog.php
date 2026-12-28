@@ -46,41 +46,28 @@ $fDomain = '';
 $error = 0;
 
 
-if ($_SERVER['REQUEST_METHOD'] == "GET") {
-    if (isset($_GET['page']) && $_GET['fDomain']) {
-        $fDomain_aux = escape_string($_GET['fDomain']);
-        $flag_fDomain = 0;
-        if ((is_array($list_domains) and sizeof($list_domains) > 0)) {
-            foreach ($list_domains as $domain) {
-                if ($domain == $fDomain_aux) {
-                    $fDomain = $domain;
-                    $flag_fDomain = 1;
-                    break;
-                }
-            }
-        }
-
-        if ($flag_fDomain == 0) {
-            die('Unknown domain');
-        }
-
-        $page_number = (int) ($_GET['page'] ?? 0);
-        if ($page_number == 0) {
-            die('Unknown page number');
-        }
+# mARTdesign (28/12/2026): the domain goes in the address and the page in the session; both arrive by POST and
+# the answer is a redirect to the clean address
+$fDomain = safeget('fDomain');
+if ($_SERVER['REQUEST_METHOD'] == "POST") {
+    if (isset($_POST['page']) && $fDomain !== '') {
+        $_SESSION['viewlog:page'] = ['domain' => $fDomain, 'page' => max(1, (int) safepost('page'))];
     } else {
-        $page_number = 1;
-        if ((is_array($list_domains) and sizeof($list_domains) > 0)) {
-            $fDomain = $list_domains[0];
-        }
+        $fDomain = safepost('fDomain');
+        unset($_SESSION['viewlog:page']);
     }
-} elseif ($_SERVER['REQUEST_METHOD'] == "POST") {
-    $page_number = 1;
-    if (isset($_POST['fDomain'])) {
-        $fDomain = escape_string($_POST['fDomain']);
-    }
-} else {
-    die('Unknown request method');
+    header('Location: viewlog.php?' . http_build_query(['fDomain' => $fDomain]), true, 303);
+    exit;
+}
+if ($fDomain === '') {
+    unset($_SESSION['viewlog:page']);
+    $fDomain = (string) ($list_domains[0] ?? '');
+} elseif (!in_array($fDomain, $list_domains, true)) {
+    die('Unknown domain');
+}
+$page_number = 1;
+if (($_SESSION['viewlog:page']['domain'] ?? null) === $fDomain) {
+    $page_number = (int) $_SESSION['viewlog:page']['page'];
 }
 
 if (! (check_owner($username, $fDomain) || authentication_has_role('global-admin'))) {
@@ -121,15 +108,8 @@ if ($error != 1) {
     }
     $number_of_pages = ceil($number_of_logs / $page_size);
 
-    if ($page_number > $number_of_pages) {
-        die('Unknown page number');
-    }
-
-    if ($page_number == 1) {
-        $offset = 0;
-    } else {
-        $offset = ($page_number - 1) * $page_size;
-    }
+    $page_number = max(1, min($page_number, (int) $number_of_pages));
+    $offset = ($page_number - 1) * $page_size;
 
     $query = "SELECT timestamp,username,domain,action,data FROM $table_log $where_sql ORDER BY timestamp DESC LIMIT $page_size OFFSET $offset";
 
@@ -153,9 +133,6 @@ foreach ($tLog as $k => $v) {
         $tLog[$k] = $v;
     }
 }
-// Build relative path without trusting HTTP_HOST (prevents Host header injection / XSS)
-$url = (string) (parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/viewlog.php'), PHP_URL_PATH) ?: '/viewlog.php');
-
 $smarty->assign('domain_list', $list_domains);
 $smarty->assign('domain_selected', $fDomain);
 $smarty->assign('tLog', $tLog);
@@ -163,7 +140,6 @@ $smarty->assign('fDomain', $fDomain);
 
 $smarty->assign('number_of_pages', $number_of_pages);
 $smarty->assign('page_number', $page_number);
-$smarty->assign('url',$url);
 
 $smarty->assign('smarty_template', 'viewlog');
 $smarty->display('index.tpl');

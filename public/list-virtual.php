@@ -45,6 +45,7 @@ $page_size = $CONF['page_size'];
 # mARTdesign (07/12/2026): o "Voltar" do cabeçalho leva de volta à tela de onde se chegou (o painel inicial ou a
 # lista de domínios), guardada na sessão; as abas, a busca e os formulários desta lista não mudam o destino
 $voltar_referer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+$chegou = false; # came from the start screen or from the domain list: a new visit, without the old search
 $voltar_ref = parse_url($voltar_referer);
 $voltar_host = ($voltar_ref['host'] ?? '') . (isset($voltar_ref['port']) ? ':' . $voltar_ref['port'] : '');
 if (!empty($voltar_ref['path']) && $voltar_host === ($_SERVER['HTTP_HOST'] ?? '')) {
@@ -54,26 +55,17 @@ if (!empty($voltar_ref['path']) && $voltar_host === ($_SERVER['HTTP_HOST'] ?? ''
     $voltar_base = basename($voltar_path);
     if ($voltar_base === 'main.php' || $voltar_base === 'main') {
         $_SESSION['list-virtual:voltar'] = 'main.php';
+        $chegou = true;
     } elseif (($voltar_base === 'list.php' && ($voltar_query['table'] ?? '') === 'domain')
-        || substr($voltar_path, -12) === '/list/domain') {
+        || preg_match('#/list/domain(/|$)#', $voltar_path)) {
         $_SESSION['list-virtual:voltar'] = 'list.php?table=domain';
+        $chegou = true;
     }
 }
 $voltar_url = $_SESSION['list-virtual:voltar'] ?? 'main.php';
 $voltar_rotulo = Config::lang($voltar_url === 'main.php' ? 'pMain_dashboard' : 'pAdminMenu_domain');
 
 $fDomain = safepost('fDomain', safeget('domain', safesession('list-virtual:domain')));
-if (safesession('list-virtual:domain') != $fDomain) {
-    unset($_SESSION['list-virtual:limit']);
-}
-$fDisplay = (int)safepost('limit', safeget('limit', safesession('list-virtual:limit')));
-$search = [];
-
-if (isset($_POST['search']) && is_array($_POST['search'])) {
-    $search = $_POST['search'];
-} elseif (isset($_GET['search']) && is_array($_GET['search'])) {
-    $search = $_GET['search'];
-}
 
 if (count($list_domains) == 0) {
     if (authentication_has_role('global-admin')) {
@@ -116,27 +108,63 @@ $_SESSION['prefill:alias:domain'] = $fDomain;
 $_SESSION['prefill:mailbox:domain'] = $fDomain;
 $_SESSION['prefill:aliasdomain:target_domain'] = $fDomain;
 
-# mARTdesign (22/12/2026): the "Redirecionamento" selector of the e-mail list (model/MailboxRedirect.php).
-# A passing choice, so it lives in the session and arrives by POST, like the search (Ary, 22/12/2026)
-$fRedir = safesession('list-virtual:redir');
-if (isset($_POST['fRedir'])) {
-    $fRedir = is_string($_POST['fRedir']) ? $_POST['fRedir'] : '';
-    if ($fRedir !== safesession('list-virtual:redir')) {
-        $fDisplay = 0; # a new choice starts on the first page
-    }
+# mARTdesign: the tabs are filters, one table at a time; "E-mails" (mailbox) by default.
+# create / edit / delete come back with the tab of the table.
+$valid_tabs = array('mailbox', 'alias');
+if (Config::bool('alias_domain')) {
+    $valid_tabs[] = 'alias_domain';
 }
-if (!is_string($fRedir) || !in_array($fRedir, MailboxRedirect::FILTROS, true)) {
+$tab = safeget('tab');
+if (!in_array($tab, $valid_tabs, true)) {
+    $tab = 'mailbox';
+}
+
+# mARTdesign (28/12/2026): the address says the domain and the tab; what is passing (the search, the page and
+# the "Redirecionamento" selector of model/MailboxRedirect.php) arrives by POST, lives in the session, one place
+# per domain, and the answer is a redirect to the clean address: reload and back never send a form again
+$passing = $_SESSION['list-virtual:passing'][$fDomain] ?? [];
+$passing = ['search' => (string) ($passing['search'] ?? ''), 'limit' => (array) ($passing['limit'] ?? [])];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['fDomain'])) {
+        $passing = ['search' => '', 'limit' => []]; # another domain chosen: starts clean
+    }
+    if (isset($_POST['search'])) {
+        $term = is_array($_POST['search']) ? ($_POST['search']['_'] ?? '') : '';
+        $passing = ['search' => is_string($term) ? substr(trim($term), 0, 255) : '', 'limit' => []];
+    }
+    if (isset($_POST['limit'])) {
+        $passing['limit'][$tab] = max(0, (int) safepost('limit'));
+    }
+    if (isset($_POST['fRedir'])) {
+        $fRedir = safepost('fRedir');
+        $_SESSION['list-virtual:redir'] = in_array($fRedir, MailboxRedirect::FILTROS, true) ? $fRedir : 'todos';
+        $_SESSION['list-virtual:redir_foco'] = true;
+        unset($passing['limit']['mailbox']); # a new choice starts on the first page
+    }
+    $_SESSION['list-virtual:passing'][$fDomain] = $passing;
+    header('Location: list-virtual.php?' . http_build_query(['domain' => $fDomain, 'tab' => $tab]), true, 303);
+    exit;
+}
+
+if ($chegou || safeget('domain') === '') {
+    $passing = ['search' => '', 'limit' => []];
+}
+$_SESSION['list-virtual:passing'][$fDomain] = $passing;
+$search = $passing['search'] === '' ? [] : ['_' => $passing['search']];
+$fDisplay = (int) ($passing['limit']['mailbox'] ?? 0);
+$fDisplayAlias = (int) ($passing['limit']['alias'] ?? 0);
+
+$fRedir = safesession('list-virtual:redir');
+if (!in_array($fRedir, MailboxRedirect::FILTROS, true)) {
     $fRedir = 'todos';
 }
-$_SESSION['list-virtual:redir'] = $fRedir;
 # the webmail rows, read before the list: when they cannot be read, "pelo webmail" and "sem" cannot be
 # chosen right, so the list shows every e-mail (the choice stays in the session for the next page)
 $redir_webmail = MailboxRedirect::readDomain($fDomain);
 if (!$redir_webmail['ok'] && ($fRedir === 'webmail' || $fRedir === 'sem')) {
     $fRedir = 'todos';
 }
-
-$_SESSION['list-virtual:limit'] = $fDisplay;
 
 $tAliasDomains = [];
 $aliasdomain_data = [];
@@ -164,10 +192,15 @@ if (Config::bool('alias_domain')) {
     } # all domains (of this admin) are already alias domains
 
     # get the really requested list
-    if (count($search) == 0) {
-        $list_param = "alias_domain='$fDomain' OR target_domain='$fDomain'";
+    # mARTdesign (22/12/2026): the search stays inside the chosen domain (upstream searched every domain
+    # the admin can see, so a term could bring an item of another client's domain)
+    $fDomainSql = escape_string($fDomain);
+    if (count($search) == 0 || !isset($search['_'])) {
+        $list_param = "alias_domain='$fDomainSql' OR target_domain='$fDomainSql'";
     } else {
-        $list_param = $search;
+        $termSql = escape_string($search['_']);
+        $list_param = "(alias_domain='$fDomainSql' OR target_domain='$fDomainSql')"
+            . " AND (alias_domain LIKE '%$termSql%' OR target_domain LIKE '%$termSql%')";
     }
 
     $handler->getList($list_param);
@@ -199,7 +232,8 @@ $table_mailbox = table_by_key('mailbox');
 if (count($search) == 0 || !isset($search['_'])) {
     $search_alias = array('domain' => $fDomain);
 } else {
-    $search_alias = array('_' => $search['_']);
+    # mARTdesign (22/12/2026): the term and the chosen domain together (upstream: every domain)
+    $search_alias = array('_' => $search['_'], 'domain' => $fDomain);
 }
 
 $handler = new AliasHandler(0, $admin_username);
@@ -213,7 +247,7 @@ $alias_data['struct']['goto_mailbox']['display_in_list'] = 0; # not useful/defin
 $alias_data['struct']['on_vacation']['display_in_list'] = 0;
 $alias_data['msg']['show_simple_search'] = false; # hide search box
 
-$handler->getList($search_alias, array(), $page_size, $fDisplay);
+$handler->getList($search_alias, array(), $page_size, $fDisplayAlias);
 $pagebrowser_alias = $handler->getPagebrowser($search_alias, array());
 $tAlias = $handler->result();
 
@@ -239,7 +273,9 @@ if (count($search) == 0 || !isset($search['_'])) {
     $sql_params['domain'] = $fDomain;
 } else {
     $searchterm = escape_string($search['_']);
-    $sql_where .= db_in_clause("$table_mailbox.domain", $list_domains) . " ";
+    # mARTdesign (22/12/2026): the term inside the chosen domain (upstream: every domain of the admin)
+    $sql_where .= " $table_mailbox.domain = :domain ";
+    $sql_params['domain'] = $fDomain;
     $sql_where .= " AND ( $table_mailbox.username LIKE :searchterm OR $table_mailbox.name LIKE :searchterm ";
     $sql_params['searchterm'] = "%$searchterm%";
 
@@ -365,6 +401,12 @@ if ($redir_filtering) {
     $tMailbox = array_slice($redir_all, $fDisplay, (int) $page_size);
 }
 
+# the page kept in the session no longer exists (its last item was deleted): back to the first one
+if (($tab === 'mailbox' && $fDisplay > 0 && !$tMailbox) || ($tab === 'alias' && $fDisplayAlias > 0 && !$tAlias)) {
+    unset($_SESSION['list-virtual:passing'][$fDomain]['limit'][$tab]);
+    header('Location: list-virtual.php?' . http_build_query(['domain' => $fDomain, 'tab' => $tab]));
+    exit;
+}
 
 $alias_data['msg']['can_create'] = false;
 $tCanAddMailbox = false;
@@ -443,10 +485,9 @@ class cNav_bar
     protected $limit;
     protected $page_size;
     protected $pages;
-    protected $search; // arguments
 
-    /* @var string - appended to page link href */
-    public $append_to_url = '';
+    /* @var string - address of the list, without the page (mARTdesign: the page goes by POST) */
+    public $url = '';
 
     protected $have_run_init = false;
     protected $arr_prev;
@@ -454,35 +495,38 @@ class cNav_bar
     protected $arr_top; // internal
     protected $anchor;
 
-    public function __construct($aTitle, $aLimit, $aPage_size, $aPages, $aSearch)
+    public function __construct($aTitle, $aLimit, $aPage_size, $aPages)
     {
         $this->count = count($aPages);
         $this->title = $aTitle;
         $this->limit = $aLimit;
         $this->page_size = $aPage_size;
         $this->pages = $aPages;
-        if (is_array($aSearch) && isset($aSearch['_']) && $aSearch['_'] != "") {
-            $this->search = "&search[_]=" . htmlentities($aSearch['_']);
-        } else {
-            $this->search = "";
-        }
+    }
+
+    private function button($limit, $content, $label = '')
+    {
+        $label = $label === '' ? '' : ' title="' . $label . '" aria-label="' . $label . '"';
+        return '<button type="submit" name="limit" value="' . (int) $limit . '" class="mf-pag-link"' . $label . '>' . $content . '</button>';
+    }
+
+    private function arrow($limit, $image, $text)
+    {
+        return $this->button($limit, '<img border="0" src="images/' . $image . '" alt=""/>', $GLOBALS['PALANG'][$text]);
     }
 
     private function init()
     {
         $this->anchor = 'a' . substr($this->title, 3);
-        $this->append_to_url .= '#' . $this->anchor;
-        ($this->limit >= $this->page_size) ? $this->arr_prev = '&nbsp;<a href="?limit=' . ($this->limit - $this->page_size) . $this->search . $this->append_to_url . '"><img border="0" src="images/arrow-l.png" title="' . $GLOBALS ['PALANG']['pOverview_left_arrow'] . '" alt="' . $GLOBALS ['PALANG']['pOverview_left_arrow'] . '"/></a>&nbsp;' : $this->arr_prev = '';
-        ($this->limit > 0) ? $this->arr_top = '&nbsp;<a href="?limit=0' . $this->search . $this->append_to_url . '"><img border="0" src="images/arrow-u.png" title="' . $GLOBALS ['PALANG']['pOverview_up_arrow'] . '" alt="' . $GLOBALS ['PALANG']['pOverview_up_arrow'] . '"/></a>&nbsp;' : $this->arr_top = '';
-        (($this->limit + $this->page_size) < ($this->count * $this->page_size)) ? $this->arr_next = '&nbsp;<a href="?limit=' . ($this->limit + $this->page_size) . $this->search . $this->append_to_url . '"><img border="0" src="images/arrow-r.png" title="' . $GLOBALS ['PALANG']['pOverview_right_arrow'] . '" alt="' . $GLOBALS ['PALANG']['pOverview_right_arrow'] . '"/></a>&nbsp;' : $this->arr_next = '';
+        $this->arr_prev = ($this->limit >= $this->page_size) ? $this->arrow($this->limit - $this->page_size, 'arrow-l.png', 'pOverview_left_arrow') : '';
+        $this->arr_top = ($this->limit > 0) ? $this->arrow(0, 'arrow-u.png', 'pOverview_up_arrow') : '';
+        $this->arr_next = (($this->limit + $this->page_size) < ($this->count * $this->page_size)) ? $this->arrow($this->limit + $this->page_size, 'arrow-r.png', 'pOverview_right_arrow') : '';
         $this->have_run_init = true;
     }
 
     private function display_pre()
     {
-        $ret_val = '<div class="nav_bar"';
-        //$ret_val .= ' style="background-color:#ffa;"';
-        $ret_val .= '>';
+        $ret_val = '<form method="post" action="' . $this->url . '#' . $this->anchor . '" class="nav_bar">';
         $ret_val .= '<table width="730"><colgroup span="1"><col width="550"></col></colgroup> ';
         $ret_val .= '<tr><td align="left">';
         return $ret_val;
@@ -490,7 +534,7 @@ class cNav_bar
 
     private function display_post()
     {
-        $ret_val = '</td></tr></table></div>';
+        $ret_val = '</td></tr></table></form>';
         return $ret_val;
     }
 
@@ -517,9 +561,9 @@ class cNav_bar
         for ($i = 0; $i < count($this->pages); $i++) {
             $lPage = $this->pages [$i];
             if ($i == $highlight_at) {
-                $ret_val .= '<b>' . $lPage . '</b>' . "\n";
+                $ret_val .= '<b aria-current="page">' . $lPage . '</b>' . "\n";
             } else {
-                $ret_val .= '<a href="?limit=' . ($i * $this->page_size) . $this->search . $this->append_to_url . '">' . $lPage . '</a>' . "\n";
+                $ret_val .= $this->button($i * $this->page_size, $lPage) . "\n";
             }
         }
         $ret_val .= '</td><td valign="middle" align="right">';
@@ -554,8 +598,8 @@ class cNav_bar
 }
 
 
-$nav_bar_alias = new cNav_bar($PALANG['pOverview_alias_title'], $fDisplay, $CONF['page_size'], $pagebrowser_alias, $search);
-$nav_bar_alias->append_to_url = '&amp;domain=' . $fDomain . '&amp;tab=alias';
+$nav_bar_alias = new cNav_bar($PALANG['pOverview_alias_title'], $fDisplayAlias, $CONF['page_size'], $pagebrowser_alias);
+$nav_bar_alias->url = 'list-virtual.php?domain=' . rawurlencode($fDomain) . '&amp;tab=alias';
 
 if ($redir_filtering) {
     # same labels as create_page_browser(), over the chosen e-mails only
@@ -570,8 +614,8 @@ if ($redir_filtering) {
 } else {
     $pagebrowser_mailbox = create_page_browser("$table_mailbox.username", $mailbox_pagebrowser_query, $sql_params);
 }
-$nav_bar_mailbox = new cNav_bar($PALANG['pOverview_mailbox_title'], $fDisplay, $CONF['page_size'], $pagebrowser_mailbox, $search);
-$nav_bar_mailbox->append_to_url = '&amp;domain=' . $fDomain . '&amp;tab=mailbox';
+$nav_bar_mailbox = new cNav_bar($PALANG['pOverview_mailbox_title'], $fDisplay, $CONF['page_size'], $pagebrowser_mailbox);
+$nav_bar_mailbox->url = 'list-virtual.php?domain=' . rawurlencode($fDomain) . '&amp;tab=mailbox';
 
 
 // this is why we need a proper template layer.
@@ -633,17 +677,8 @@ foreach (MailboxRedirect::FILTROS as $redir_opcao) {
 $smarty->assign('redir_opcoes', $redir_opcoes);
 $smarty->assign('redir_webmail_ok', $redir_webmail['ok']);
 # the selector sends its form on change: after the reload, the focus goes back to it (keyboard users)
-$smarty->assign('redir_foco', isset($_POST['fRedir']));
-// mARTdesign: the tabs are filters, one table at a time; "E-mails" (mailbox) by default.
-// The old "all" tab is gone; create / edit / delete come back with ?tab= of the table.
-$valid_tabs = array('mailbox', 'alias');
-if (Config::bool('alias_domain')) {
-    $valid_tabs[] = 'alias_domain';
-}
-$tab = safeget('tab');
-if (!is_string($tab) || !in_array($tab, $valid_tabs, true)) {
-    $tab = 'mailbox';
-}
+$smarty->assign('redir_foco', !empty($_SESSION['list-virtual:redir_foco']));
+unset($_SESSION['list-virtual:redir_foco']);
 $smarty->assign('tab', $tab);
 $smarty->assign('smarty_template', 'list-virtual');
 $smarty->display('index.tpl');

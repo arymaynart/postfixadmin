@@ -188,7 +188,6 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             if ($formconf['listview'] == 'list-virtual.php') {
                 $bits = [];
                 $bits['domain'] = $_SESSION['list-virtual:domain'] ?? null;
-                $bits['limit'] = $_SESSION['list-virtual:limit'] ?? null;
                 $edited = $handler->result();
                 $bits['tab'] = list_virtual_tab_for_table((string) $table, !empty($edited['is_mailbox']));
                 header("Location: " . $formconf['listview'] . '?' . http_build_query(array_filter($bits)));
@@ -254,7 +253,6 @@ $cancelurl = $formconf['listview'];
 if ($formconf['listview'] == 'list-virtual.php') {
     $cancel_bits = [];
     $cancel_bits['domain'] = $_SESSION['list-virtual:domain'] ?? null;
-    $cancel_bits['limit'] = $_SESSION['list-virtual:limit'] ?? null;
     $cancel_bits['tab'] = list_virtual_tab_for_table((string) $table, !$new && !empty($current['is_mailbox']));
     $cancelurl .= '?' . http_build_query(array_filter($cancel_bits));
 }

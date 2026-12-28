@@ -43,7 +43,10 @@
         {/if}
         {if $msg.show_simple_search}
             <div class="mf-header-control mf-search-inline">
-                {#form_search#}
+                <form name="search" method="post" action="" role="search">
+                    <label class="sr-only" for="mf-list-search">{$PALANG.pOverview_search_label}</label>
+                    <input class="form-control" id="mf-list-search" type="search" name="search[_]" placeholder="{$PALANG.pOverview_search_label}" value="{if isset($search._)}{$search._}{/if}"/>
+                </form>
             </div>
         {/if}
         <a href="list.php?table={$table|escape:"url"}&amp;output=csv&amp;domain={$domain_selected|escape:"url"}" role="button" class="mf-btn-secondary">
@@ -64,13 +67,13 @@
 {/if}
 
     {if $msg.show_simple_search && ($search|count > 0)}
-        <div class="mf-search-chips">
+        <form method="post" action="" class="mf-search-chips">
             <span>{$PALANG.searchparams}</span>
             {foreach key=key item=field from=$search}
-                <span class="mf-badge-solid">{if $struct.$key.label}{$struct.$key.label}{else}{$key}{/if} {if isset($searchmode.$key)}{$searchmode.$key}{else}={/if} {$field}</span>
+                <span class="mf-badge-solid">{if $key != '_'}{if $struct.$key.label}{$struct.$key.label}{else}{$key}{/if} {if isset($searchmode.$key)}{$searchmode.$key}{else}={/if} {/if}{$field}</span>
             {/foreach}
-            <a href="list.php?table={$table|escape:"url"}&amp;reset_search=1">Limpar filtro ×</a>
-        </div>
+            <button type="submit" name="reset_search" value="1" class="mf-link-btn">{$PALANG.pSearch_clear}</button>
+        </form>
     {/if}
 
     <div class="mf-table-wrapper{if $is_embedded} mf-table-card{/if}">
@@ -143,17 +146,21 @@
                         {if $table == 'foo' && $key == 'bar'}
                         Special handling (td content) for {$table} / {$key}
                         {elseif $table == 'aliasdomain' && $key == 'target_domain' && $struct.target_domain.linkto == 'target'}
-                        <a href="list-virtual.php?domain={$item.target_domain|escape:"quotes"}">{$item.target_domain}</a>
+                        <a href="list-virtual.php?domain={$item.target_domain|escape:"url"}">{$item.target_domain}</a>
                         {elseif $key == 'active'}
                         {if $item._can_edit}
-                            <a class="pfa-action-btn {if ($item.active==0)}pfa-btn-active-off{else}pfa-btn-active-on{/if}" title="{$field.label}: {$item._active}" aria-label="{$field.label}: {$item._active}"
-                               href="{#url_editactive#}{$table}&amp;id={$RAW_item.$id_field|escape:"url"}&amp;active={if ($item.active==0)}1{else}0{/if}&amp;token={$smarty.session.PFA_token|escape:"url"}">
+                            <form method="post" action="{#url_editactive#}{$table}">
+                                <input type="hidden" name="id" value="{$RAW_item.$id_field|escape:"html"}"/>
+                                <input type="hidden" name="active" value="{if ($item.active==0)}1{else}0{/if}"/>
+                                <input type="hidden" name="token" value="{$smarty.session.PFA_token|escape:"html"}"/>
+                                <button type="submit" class="pfa-action-btn {if ($item.active==0)}pfa-btn-active-off{else}pfa-btn-active-on{/if}" title="{$field.label}: {$item._active}" aria-label="{$field.label}: {$item._active}">
                                 {if $item._active == $PALANG['YES']}
                                     <svg class="pfa-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
                                 {else}
                                     <svg class="pfa-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><line x1="6" y1="18" x2="18" y2="6"/></svg>
                                 {/if}
-                            </a>
+                                </button>
+                            </form>
                         {else}
                             {$item._active}
                         {/if}

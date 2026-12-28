@@ -1184,10 +1184,71 @@ body.page-password-change .mf-flash--leaving {
   color: var(--mf-text-body);
 }
 
-.mf-search-chips a {
-  font-weight: 600;
+form.mf-search-chips { margin: 0; }
+
+/* a long term breaks inside the badge instead of widening the page */
+.mf-search-chips .mf-badge-solid {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 28/12/2026: buttons with the look of the links they replaced: search and page go by POST, never in the address */
+.mf-link-btn,
+.nav_bar .mf-pag-link {
+  padding: 8px 4px;
+  border: 0;
+  background: none;
   color: var(--mf-accent);
   text-decoration: none;
+}
+
+.mf-link-btn { font-weight: 600; }
+
+.mf-link-btn:hover,
+.mf-link-btn:focus,
+.nav_bar .mf-pag-link:hover,
+.nav_bar .mf-pag-link:focus {
+  color: var(--mf-accent-hover);
+}
+
+/* the page bar comes from the original with a fixed 730px table: on a phone it widened the page */
+.nav_bar table { width: 100%; max-width: 730px; table-layout: auto; }
+
+.mf-pagination-bar .btn { min-height: 38px; font-size: 13px; }
+
+/* same background as the top bar's menus: without it, light text over Bootstrap's white in the dark theme */
+.mf-pagination-bar .dropdown-menu {
+  background-color: var(--mf-surface);
+  border: 1px solid var(--mf-border);
+  box-shadow: var(--mf-shadow-dropdown);
+}
+
+.dropdown-menu > li > button {
+  display: block;
+  width: 100%;
+  padding: 3px 20px;
+  border: 0;
+  background: none;
+  color: var(--mf-text);
+  text-align: left;
+}
+
+.dropdown-menu > li > button[aria-current] { font-weight: 700; color: var(--mf-accent); }
+
+.dropdown-menu > li > button:hover,
+.dropdown-menu > li > button:focus {
+  background-color: var(--mf-row-hover);
+}
+
+@media (max-width: 767px) {
+  .mf-link-btn,
+  .nav_bar .mf-pag-link,
+  .mf-pagination-bar .btn,
+  .dropdown-menu > li > button { min-width: 44px; min-height: 44px; }
+
+  /* labels on one line, arrows on the next, side by side */
+  .nav_bar td { display: block; width: auto; text-align: left; }
 }
 
 /* ----------------------------------------------------------------------------
@@ -1371,6 +1432,8 @@ body.page-password-change .mf-flash--leaving {
 }
 
 #admin_table td.list-col-action form,
+#admin_table td.list-col-active form,
+#mailbox_table td.list-col-active form,
 #mailbox_table td.list-col-action form {
   display: inline-block;
   margin: 0;

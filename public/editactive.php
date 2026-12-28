@@ -21,16 +21,17 @@
 
 require_once('common.php');
 
-if (safeget('token') != ($_SESSION['PFA_token'] ?? '')) {
+# mARTdesign (28/12/2026): only by POST, with the token in the form (a GET has no token here and is refused)
+if (!isset($_SESSION['PFA_token']) || !hash_equals((string) $_SESSION['PFA_token'], safepost('token'))) {
     pfa_handle_invalid_token();
 }
 
 $username = authentication_get_username(); # enforce login
 
-$id = safeget('id');
-$table = safeget('table');
-$field = safeget('field');
-$active = safeget('active');
+$id = safepost('id');
+$table = safepost('table');
+$field = safepost('field');
+$active = safepost('active');
 if ($field === '') {
     $field = 'active';
 }
@@ -77,7 +78,6 @@ flash_info($handler->infomsg);
 if ($formconf['listview'] == 'list-virtual.php') {
     $bits = [];
     $bits['domain'] = $_SESSION['list-virtual:domain'] ?? null;
-    $bits['limit'] = $_SESSION['list-virtual:limit'] ?? null;
     $bits['tab'] = list_virtual_tab_for_table((string) $table);
     header("Location: " . $formconf['listview'] . '?' . http_build_query(array_filter($bits)));
     exit(0);

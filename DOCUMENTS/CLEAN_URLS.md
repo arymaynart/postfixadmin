@@ -22,17 +22,30 @@ $CONF['clean_urls'] = 'YES';
 | Clean URL | Target Script |
 | :--- | :--- |
 | `/login`, `/login-mfa`, `/main` | `login.php`, `login-mfa.php`, `main.php` |
-| `/list/{table}` *(e.g. `/list/domain`, `/list/admin`, `/list/fetchmail`, `/list/dkim`)* | `list.php?table={table}` |
-| `/edit/{table}` *(e.g. `/edit/domain`, `/edit/mailbox`, `/edit/alias`, `/edit/admin`)* | `edit.php?table={table}` |
-| `/editactive/{table}`, `/delete/{table}` | `editactive.php?table={table}`, `delete.php?table={table}` |
-| `/virtual` | `list-virtual.php` |
+| `/list/{table}/`, `/list/{table}/{domain}/`, `/list/{table}/{admin address}/` | `list.php?table=…`, plus `domain=…` or `username=…` |
+| `/list/{table}/csv/`, `/list/{table}/{domain}/csv/` | `list.php?table=…&output=csv` |
+| `/edit/{table}/new/`, `/edit/{table}/new/{domain}/` | `edit.php?table=…` (create), plus `domain=…` |
+| `/edit/{table}/{id}/` *(e.g. `/edit/mailbox/user@example.com/`)* | `edit.php?table=…&edit=…` |
+| `/editactive/{table}`, `/delete/{table}` | `editactive.php`, `delete.php` (POST only, with the form token) |
+| `/virtual`, `/virtual/{domain}/`, `/virtual/{domain}/{mailbox\|alias\|alias_domain}/` | `list-virtual.php`, plus `domain=…` and `tab=…` |
 | `/sendmail`, `/broadcast` | `sendmail.php`, `broadcast-message.php` |
-| `/viewlog`, `/backup`, `/vacation` | `viewlog.php`, `backup.php`, `vacation.php` |
+| `/viewlog`, `/viewlog/{domain}/` | `viewlog.php`, plus `fDomain=…` |
+| `/vacation/{address}/` | `vacation.php?username=…` |
+| `/migracoes`, `/migracoes/nova/`, `/migracoes/{editar\|autorizar}/{number}/` | `migracoes.php` |
+| `/backup` | `backup.php` (the download is POST only) |
 | `/totp`, `/totp-exceptions`, `/app-passwords` | `totp.php`, `totp-exceptions.php`, `app-passwords.php` |
 | `/password-recover`, `/password-change` | `password-recover.php`, `password-change.php` |
 | `/setup`, `/xmlrpc` | `setup.php`, `xmlrpc.php` |
 
 > **Security note:** `upgrade.php` is intentionally NOT exposed as a public route — database schema upgrades should be run authenticated via `/setup` (or CLI). In production, restrict `/setup` by IP (or return `404`) once installation/upgrade is complete.
+
+**What goes where (mARTdesign):**
+
+- What identifies the screen (table, domain, tab, record) goes in the path. The old addresses with `?` answer `301` with the new one.
+- What is passing (search, page, selectors) arrives by POST, lives in the session and is answered with a `303` to the clean address.
+- Anything that changes data, and the database download, is POST only, with the token in the form and never in the address.
+- Paths with a domain or an address always end in `/`. Many web servers block paths that end in `.py`, `.pl`, `.sh`, `.zip` or `.ht`, which are also real top-level domains.
+- In nginx, anchor any cache rule that looks for file extensions in `$request_uri` (`\.(css|js)(\?|$)`): an address such as `/edit/mailbox/ana.jsilva@example.com/` must not be cached as a `.js` file.
 
 ### End-User Routes (`/users/*`)
 | Clean URL | Target Script |

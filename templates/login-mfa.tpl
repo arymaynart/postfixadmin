@@ -14,10 +14,15 @@
         <div class="panel-footer">
             <div class="btn-toolbar" role="toolbar">
                 <div class="pull-right">
-                    <a href="login-mfa.php?abort=1" class="btn mr btn-secondary">{$PALANG.cancel}</a>
+                    <button type="submit" form="mfa-cancelar" class="btn mr btn-secondary">{$PALANG.cancel}</button>
                     <button class="btn ml btn-lg btn-primary" type="submit" name="submit" value="{$PALANG.MFA_submit}">{$PALANG.MFA_submit}</button>
                 </div>
             </div>
         </div>
     </div>
+</form>
+{* outside the code form: Enter in the code field must never cancel *}
+<form id="mfa-cancelar" method="post" action="login-mfa.php">
+    <input type="hidden" name="token" value="{$smarty.session.PFA_token|escape:"html"}"/>
+    <input type="hidden" name="abort" value="1"/>
 </form>

@@ -67,12 +67,24 @@ if (!is_file($targetFile)) {
     exit;
 }
 
-// Populate route parameters (e.g. /edit/mailbox -> $_GET['table'] = 'mailbox', and $_POST['table'] on POST)
-$isPost = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST';
-foreach ($route['params'] as $paramKey => $paramVal) {
-    if (!isset($_GET[$paramKey])) {
-        $_GET[$paramKey] = $paramVal;
+// mARTdesign (22/12/2026): the old addresses of the screens whose identity now lives in the path
+// ("/virtual?domain=...&tab=...", "/edit/mailbox?edit=...") answer 301 with the new one, so bookmarks
+// and saved links keep working (DOCUMENTS/CLEAN_URLS.md). Only GET and HEAD: a form post is never redirected.
+$method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+if ($method === 'GET' || $method === 'HEAD') {
+    $canonical = Router::canonicalRedirect($route['script'], $route['params'], $_GET, $requestUri, $basePath);
+    if ($canonical !== null) {
+        header('Cache-Control: no-store'); // browsers keep a 301 forever: this one can still be undone
+        header('Location: ' . $canonical, true, 301);
+        exit;
     }
+}
+
+// Populate route parameters (e.g. /edit/mailbox -> $_GET['table'] = 'mailbox', and $_POST['table'] on POST).
+// mARTdesign: on GET the path wins over the query (the canonical address never has both).
+$isPost = $method === 'POST';
+foreach ($route['params'] as $paramKey => $paramVal) {
+    $_GET[$paramKey] = $paramVal;
     if ($isPost && !isset($_POST[$paramKey])) {
         $_POST[$paramKey] = $paramVal;
     }
